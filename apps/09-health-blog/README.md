@@ -1,6 +1,6 @@
 # 09 · 필체크 건강 블로그
 
-약을 안전하게 먹기 위한 건강 정보를 쓰고 나누는 풀스택 블로그. Supabase RLS(Row Level Security)로 "본인 글만 수정·삭제"를 DB 레벨에서 강제함.
+약을 안전하게 먹기 위한 건강 정보를 쓰고 나누는 풀스택 블로그. Supabase RLS(Row Level Security)로 "본인 글만 수정·삭제"를 DB 레벨에서 강제한다.
 
 ## 주요 기능
 
@@ -15,15 +15,15 @@
 
 ### RLS 보안
 
-RLS가 없으면 anon key만 아는 사람은 누구나 남의 글을 수정·삭제할 수 있음.
-`supabase/schema.sql`의 정책이 이를 DB에서 막음.
+RLS가 없으면 anon key만 아는 사람은 누구나 남의 글을 수정·삭제할 수 있다.
+`supabase/schema.sql`의 정책이 이를 DB에서 막는다.
 
 | 대상 | 읽기 | 쓰기 | 수정 | 삭제 |
 | --- | --- | --- | --- | --- |
 | `posts` | 누구나 | 로그인 + `auth.uid() = author_id` | 본인 글만 | 본인 글만 |
 | `likes` | 누구나 | 로그인 + 본인 `user_id`로만 | 없음 | 본인 좋아요만 |
 
-> 확인 방법: 계정 A로 글을 쓰고 계정 B로 그 글을 수정해 봄. 막히면 정상임.
+> 확인 방법: 계정 A로 글을 쓰고 계정 B로 그 글을 수정해 본다. 막히면 정상.
 
 ## 실행 방법
 
@@ -31,19 +31,19 @@ RLS가 없으면 anon key만 아는 사람은 누구나 남의 글을 수정·�
 
 1. [supabase.com](https://supabase.com) 로그인 → 프로젝트 생성
 2. SQL Editor → New query에 `supabase/schema.sql` 전체를 붙여넣고 Run
-   (테이블, RLS 정책, 좋아요 트리거가 한 번에 만들어짐)
+   (테이블, RLS 정책, 좋아요 트리거가 한 번에 만들어진다)
 3. Project Settings → API에서 `Project URL`과 `anon public` 키를 복사
 
 ### 2. 환경변수 설정
 
-앱 폴더에 `.env.local` 파일을 만듦 (`.env.local.example` 참고).
+앱 폴더에 `.env.local` 파일을 만든다 (`.env.local.example` 참고).
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=복사한_Project_URL
 NEXT_PUBLIC_SUPABASE_ANON_KEY=복사한_anon_key
 ```
 
-> `.env.local`은 `.gitignore` 처리되어 git에 올라가지 않음.
+> `.env.local`은 `.gitignore` 처리되어 git에 올라가지 않는다.
 
 ### 3. 실행
 
@@ -53,7 +53,7 @@ npm install
 npm run dev       # http://localhost:3000
 ```
 
-`npm run build`로 배포 전 빌드를 확인할 수 있음.
+`npm run build`로 배포 전 빌드를 확인할 수 있다.
 
 ## 기술 스택
 
@@ -85,10 +85,10 @@ supabase/schema.sql         테이블 + RLS 정책 + 좋아요 트리거
 
 ## 주의사항
 
-- 이 서비스는 의료기기가 아님. 블로그의 글은 참고용 건강 정보이며 의료 조언·진단·처방이 아님.
-  복용 전 최종 판단은 의사·약사와 함께 해야 함. (이 고지는 모든 페이지 하단에 표시됨)
-- 글 내용은 사용자가 직접 작성하는 것이라 검증되지 않은 정보가 섞일 수 있음.
-- `anon key`는 브라우저에 노출되는 공개 키임. 보안은 키를 숨겨서가 아니라 RLS로 지킴.
+- 이 서비스는 의료기기가 아니다. 블로그의 글은 참고용 건강 정보이며 의료 조언·진단·처방이 아니다.
+  복용 전 최종 판단은 의사·약사와 함께 해야 한다. (이 고지는 모든 페이지 하단에 표시된다)
+- 글 내용은 사용자가 직접 작성하는 것이라 검증되지 않은 정보가 섞일 수 있다.
+- `anon key`는 브라우저에 노출되는 공개 키. 보안은 키를 숨겨서가 아니라 RLS로 지킨다.
   `schema.sql`을 실행하지 않은 채 서비스하지 말 것.
 - `service_role` 키는 프런트엔드나 `.env.local`의 `NEXT_PUBLIC_*` 변수에 넣지 말 것.
-- 실제 개인정보는 쓰지 않음. 개발·데모에는 가상·합성 데이터만 사용할 것.
+- 실제 개인정보는 쓰지 않는다. 개발·데모에는 가상·합성 데이터만 사용할 것.
