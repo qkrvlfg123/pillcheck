@@ -287,6 +287,22 @@ def test_dur_cache_is_bounded():
         api.clear_cache()
 
 
+def test_dur_equivalence_against_recorded_fixture():
+    """녹음본이 있으면 DUR 판정이 기대 서명과 같은지 네트워크 없이 대조한다.
+
+    캐시·병렬 조회처럼 조회 경로를 바꾸는 수정이 판정을 흔들면 여기서 잡힌다.
+    녹음본이 없으면 건너뛴다 — 만드는 법은 `python tests/dur_replay.py record`
+    (DUR_SERVICE_KEY 필요). 자세한 내용은 tests/dur_replay.py 머리말 참고.
+    """
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import dur_replay
+    if not dur_replay.fixture_exists():
+        print("      (DUR 녹음본 없음, 건너뜀)")
+        return
+    diffs = dur_replay.verify()
+    assert not diffs, diffs[:5]
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     failed = 0
