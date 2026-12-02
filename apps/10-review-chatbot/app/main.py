@@ -81,20 +81,38 @@ def chat(req: ChatRequest):
         return answer_review_question(text)
 
 
-def _dur_key_present():
+def _dur_module():
+    """DUR 클라이언트 모듈을 돌려준다. 없으면 None(키·네트워크 없이도 앱은 뜬다)."""
     import sys
+    sys.path.append(os.path.join(HERE, "..", "shared", "dur_client"))
     sys.path.append(os.path.join(HERE, "..", "shared", "engine"))
     try:
         import dur_api
-        return bool(getattr(dur_api, "SERVICE_KEY", ""))
+        return dur_api
     except Exception:
-        return False
+        return None
+
+
+def _dur_key_present():
+    mod = _dur_module()
+    return bool(getattr(mod, "SERVICE_KEY", "")) if mod else False
 
 
 @app.get("/dur-status")
 def dur_status():
-    """식약처 DUR 보강을 쓸 수 있는지(서버에 키가 있는지)만 알려준다. 키 값은 노출하지 않는다."""
-    return {"dur_available": _dur_key_present()}
+    """
+    식약처 DUR 보강을 쓸 수 있는지(서버에 키가 있는지)만 알려준다. 키 값은 노출하지 않는다.
+    조회 캐시 현황도 함께 준다 — 반복 조회가 실제로 캐시에서 나가는지 확인하기 위한 수치다.
+    """
+    mod = _dur_module()
+    info = {"dur_available": bool(getattr(mod, "SERVICE_KEY", "")) if mod else False}
+    stats = getattr(mod, "cache_stats", None) if mod else None
+    if stats:
+        s = stats()
+        info["lookup_cache"] = {"entries": s["entries"], "hit": s["hit"],
+                                "miss": s["miss"], "ttl_sec": s["ttl"],
+                                "max_workers": s["max_workers"]}
+    return info
 
 
 @app.post("/drug-check")
@@ -105,7 +123,8 @@ def drug_check(req: DrugCheckRequest):
     use_dur=True면 식약처 DUR 공식 데이터로 보강한다. 이때 서비스키는 **서버 환경변수
     (DUR_SERVICE_KEY)**로만 쓰이며 응답에 노출되지 않는다(프록시). 키가 없거나 조회에
     실패하면 dur.available=False로만 표시하고 로컬 규칙 결과는 그대로 돌려준다.
-    DUR 조회는 외부 API 호출이라 수 초 걸릴 수 있다.
+    DUR 조회는 외부 API 호출이라 첫 조회가 수 초 걸린다. 품목코드 단위 결과는 dur_api 의
+    TTL 캐시에 남으므로 같은 약을 다시 물으면 외부 호출 없이 응답한다.
     """
     import sys
     sys.path.append(os.path.join(HERE, "..", "shared", "engine"))

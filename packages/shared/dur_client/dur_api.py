@@ -20,17 +20,31 @@
 요청에는 data.go.kr에서 발급받은 서비스키가 필요하다. 환경변수 DUR_SERVICE_KEY
 또는 이 디렉터리의 .env(DUR_SERVICE_KEY=...) 로 주입한다(.env는 커밋 금지).
 
+응답 지연에 대한 처리(2026-12-02):
+- 한 번 조회한 품목코드 단위 결과는 프로세스 안 TTL 캐시에 둔다. DUR 데이터는 월 단위
+  갱신이고 한 요청에서 같은 품목을 여러 번 조회하므로 같은 값을 다시 받아올 이유가 없다.
+  TTL은 환경변수 DUR_CACHE_TTL(초, 기본 86400), 0이면 캐시를 쓰지 않는다. 디스크에는
+  쓰지 않는다(배포 환경 디스크가 휘발성이라 의미 없음).
+- 품목 단위 주의 유형 조회는 유형별로 독립이라 병렬로 보낸다. 동시 요청 수는 환경변수
+  DUR_MAX_WORKERS(기본 4)로 제한하고, 세마포어로 이 모듈 전체의 동시 HTTP 수를 묶는다
+  (식약처 API가 과한 동시 요청에 500을 반환하는 것을 피하기 위함).
+- 캐시는 판정 결과를 바꾸지 않는다 — 같은 입력이면 같은 출력이다.
+
 * 의료기기가 아니며 진단·처방을 하지 않는다. 식약처 공식 데이터를 조회해 전달하는
   참고용이며, 최종 판단은 의사·약사가 한다.
 * DB 미등재가 안전을 의미하지 않는다 — 등재되지 않은 위험이 있을 수 있다.
 """
 
+import copy
+import functools
 import json
 import os
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 BASE = "https://apis.data.go.kr/1471000/DURPrdlstInfoService03"
 _UA = "pillcheck-dur-client/1.0"
@@ -84,6 +98,61 @@ def _load_service_key():
 SERVICE_KEY = _load_service_key()
 
 
+# ── 조회 결과 캐시와 동시 요청 상한 ─────────────────────────────────────
+
+CACHE_TTL = int(os.environ.get("DUR_CACHE_TTL", "86400"))   # 초. 0이면 캐시 끔
+CACHE_MAX = 512                                             # 보관할 조회 수 상한
+MAX_WORKERS = max(1, int(os.environ.get("DUR_MAX_WORKERS", "4")))
+
+_cache = {}                                  # key -> (만료시각, 값)
+_cache_lock = threading.Lock()
+_cache_stat = {"hit": 0, "miss": 0}
+_http_sem = threading.BoundedSemaphore(MAX_WORKERS)   # 이 모듈의 동시 HTTP 수 상한
+
+
+def _cached(fn):
+    """품목코드 단위 조회 결과를 TTL 캐시에 보관한다. 오류는 캐시하지 않는다."""
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        if CACHE_TTL <= 0:
+            return fn(*args, **kwargs)
+        key = (fn.__name__,) + tuple(str(a) for a in args) + tuple(
+            sorted((k, str(v)) for k, v in kwargs.items()))
+        now = time.time()
+        with _cache_lock:
+            hit = _cache.get(key)
+            if hit and hit[0] > now:
+                _cache_stat["hit"] += 1
+                return copy.deepcopy(hit[1])
+            if hit:
+                del _cache[key]          # 만료
+        value = fn(*args, **kwargs)      # 실패하면 예외가 그대로 올라가고 캐시도 남지 않는다
+        with _cache_lock:
+            _cache_stat["miss"] += 1
+            if len(_cache) >= CACHE_MAX:
+                for old in list(_cache)[: max(1, CACHE_MAX // 8)]:
+                    _cache.pop(old, None)
+            _cache[key] = (time.time() + CACHE_TTL, copy.deepcopy(value))
+        return value
+
+    return wrapper
+
+
+def cache_stats():
+    """캐시 적중 현황. 운영 중 효과 확인용."""
+    with _cache_lock:
+        return {"entries": len(_cache), "ttl": CACHE_TTL,
+                "max_workers": MAX_WORKERS, **_cache_stat}
+
+
+def clear_cache():
+    """캐시를 비운다(테스트·강제 갱신용)."""
+    with _cache_lock:
+        _cache.clear()
+        _cache_stat.update(hit=0, miss=0)
+
+
 def _get(endpoint, params, _retries=2):
     """엔드포인트를 호출해 응답 body(dict)를 반환. 오류면 DURError."""
     if not SERVICE_KEY:
@@ -98,8 +167,9 @@ def _get(endpoint, params, _retries=2):
     last_err = None
     for attempt in range(_retries + 1):
         try:
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                raw = resp.read().decode("utf-8")
+            with _http_sem:                      # 동시 HTTP 수 상한
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    raw = resp.read().decode("utf-8")
             break
         except urllib.error.HTTPError as e:
             # data.go.kr은 일시적으로 500을 반환하는 경우가 있다 → 재시도
@@ -161,6 +231,7 @@ def _iter_items(endpoint, params, max_pages=40):
 
 # ── 병용금기(두 성분을 함께 쓰면 안 되는 조합) ──────────────────────────
 
+@_cached
 def taboo_partners_by_item_seq(item_seq):
     """
     품목기준코드(itemSeq)로 병용금기 상대 성분을 중복 제거해 반환.
@@ -181,6 +252,7 @@ def taboo_partners_by_item_seq(item_seq):
     return list(out.values())
 
 
+@_cached
 def taboo_partners_by_ingr_code(ingr_code):
     """DUR 성분코드(ingrCode)로 병용금기 상대 성분을 중복 제거해 반환."""
     out = {}
@@ -197,6 +269,7 @@ def taboo_partners_by_ingr_code(ingr_code):
     return list(out.values())
 
 
+@_cached
 def own_ingr_codes_by_item_seq(item_seq):
     """
     해당 품목의 주성분 DUR 코드 집합을 반환.
@@ -219,17 +292,34 @@ def own_ingr_codes_by_item_seq(item_seq):
 
 # ── 품목 단위 주의(노인주의/임부금기/용량주의 등) ───────────────────────
 
+@_cached
+def _caution_rows(item_seq, caution_type):
+    """한 품목의 한 주의 유형을 조회(캐시 단위). 반환: 식약처 원본 항목 리스트."""
+    return list(_iter_items(ENDPOINTS[caution_type], {"itemSeq": str(item_seq)}, max_pages=5))
+
+
 def cautions_by_item_seq(item_seq, types=None):
     """
     품목기준코드로 단일 품목 주의 유형을 조회.
     반환: {"노인주의":[...], "임부금기":[...], ...} (각 값은 식약처 원본 항목 리스트)
+
+    유형별 조회는 서로 독립이라 병렬로 보낸다. 결과 순서는 요청한 types 순서를 유지하므로
+    병렬화가 출력에 영향을 주지 않는다. 호출 하나라도 실패하면 예외를 그대로 올린다.
     """
-    types = types or CAUTION_TYPES
+    types = list(types or CAUTION_TYPES)
     result = {}
-    for t in types:
-        rows = list(_iter_items(ENDPOINTS[t], {"itemSeq": str(item_seq)}, max_pages=5))
-        if rows:
-            result[t] = rows
+    if len(types) > 1 and MAX_WORKERS > 1:
+        with ThreadPoolExecutor(max_workers=min(MAX_WORKERS, len(types))) as ex:
+            pending = [(t, ex.submit(_caution_rows, item_seq, t)) for t in types]
+            for t, fut in pending:          # types 순서대로 결과를 거둔다
+                rows = fut.result()
+                if rows:
+                    result[t] = rows
+    else:
+        for t in types:
+            rows = _caution_rows(item_seq, t)
+            if rows:
+                result[t] = rows
     return result
 
 

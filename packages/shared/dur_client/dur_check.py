@@ -20,6 +20,8 @@ DUR 기반 상호작용·주의 판정 (통합 진입점)
 반환 결과에는 출처가 "식약처 DUR"로 표시된다. 등재가 없다고 안전을 뜻하지 않는다.
 """
 
+from concurrent.futures import ThreadPoolExecutor
+
 import drug_permit_resolver as _resolver
 import dur_api as _dur
 
@@ -89,10 +91,18 @@ def check_interactions(drugs, with_cautions=True):
       "unresolved": [label ...],           # 허가정보에서 못 찾은 약
     }
     """
-    profiles = [
-        dur_profile(d["label"], d.get("product_name"), d.get("eng_ingredient"), with_cautions)
-        for d in drugs
-    ]
+    # 약 하나하나의 조회는 서로 독립이라 병렬로 보낸다. 입력 순서대로 결과를 거두므로
+    # 판정 결과는 순차 조회와 같다. 동시 HTTP 수는 dur_api 의 세마포어가 묶는다.
+    if len(drugs) > 1 and _dur.MAX_WORKERS > 1:
+        with ThreadPoolExecutor(max_workers=min(_dur.MAX_WORKERS, len(drugs))) as ex:
+            pending = [ex.submit(dur_profile, d["label"], d.get("product_name"),
+                                 d.get("eng_ingredient"), with_cautions) for d in drugs]
+            profiles = [f.result() for f in pending]
+    else:
+        profiles = [
+            dur_profile(d["label"], d.get("product_name"), d.get("eng_ingredient"), with_cautions)
+            for d in drugs
+        ]
     unresolved = [p["label"] for p in profiles if not p["resolved"]]
 
     hits = []

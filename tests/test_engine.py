@@ -182,6 +182,8 @@ def test_deploy_bundles_match_source():
     bundles = [os.path.join(ROOT, "apps", "10-review-chatbot", "shared"),
                os.path.join(ROOT, "apps", "voice-assistant", "api", "_bundle", "shared")]
     files = ["engine/drug_interaction.py", "dur_client/product_resolver.py",
+             "dur_client/dur_api.py", "dur_client/dur_check.py",
+             "dur_client/drug_permit_resolver.py",
              "data/drug_dictionary.json", "data/drug_drug_interactions_demo.json",
              "data/product_ingredient_map.json", "data/evidence_sources.json"]
     for b in bundles:
@@ -219,6 +221,70 @@ def test_dur_augment_is_offline_safe_without_key():
         assert "식약처 DUR 공식 데이터 실시간 조회" not in rep
     finally:
         engine.dur_api.SERVICE_KEY = saved
+
+
+def test_dur_lookup_cache_serves_repeats_without_refetching():
+    """같은 품목코드를 다시 조회하면 API를 다시 부르지 않는다(응답 지연 대책)."""
+    api = engine.dur_api
+    calls = {"n": 0}
+    rows = [{"MIXTURE_INGR_CODE": "D099991", "MIXTURE_INGR_KOR_NAME": "시험상대성분",
+             "PROHBT_CONTENT": "시험용 사유", "INGR_CODE": "D099992",
+             "INGR_KOR_NAME": "시험기준성분"}]
+    saved = api._iter_items
+    try:
+        api.clear_cache()
+
+        def fake_iter(endpoint, params, max_pages=40):
+            calls["n"] += 1
+            return iter([dict(r) for r in rows])
+
+        api._iter_items = fake_iter
+        first = api.taboo_partners_by_item_seq("999999999")
+        second = api.taboo_partners_by_item_seq("999999999")
+        assert calls["n"] == 1, calls          # 두 번째는 캐시에서 나온다
+        assert first == second
+        # 캐시가 돌려준 값을 호출자가 바꿔도 캐시 내용은 오염되지 않는다
+        first[0]["reason"] = "바뀐 값"
+        assert api.taboo_partners_by_item_seq("999999999")[0]["reason"] == "시험용 사유"
+        assert api.cache_stats()["hit"] >= 2
+    finally:
+        api._iter_items = saved
+        api.clear_cache()
+
+
+def test_dur_cautions_keep_requested_type_order():
+    """주의 유형 조회를 병렬로 보내도 결과 순서는 요청한 유형 순서를 따른다."""
+    api = engine.dur_api
+    saved = api._iter_items
+    try:
+        api.clear_cache()
+
+        def fake_iter(endpoint, params, max_pages=40):
+            return iter([{"ENDPOINT": endpoint}])
+
+        api._iter_items = fake_iter
+        types = ["임부금기", "노인주의", "특정연령대금기"]
+        out = api.cautions_by_item_seq("999999999", types=types)
+        assert list(out.keys()) == types, list(out.keys())
+        assert all(len(v) == 1 for v in out.values())
+    finally:
+        api._iter_items = saved
+        api.clear_cache()
+
+
+def test_dur_cache_is_bounded():
+    """캐시는 상한을 넘기지 않는다(장시간 떠 있는 서버에서 메모리가 늘지 않게)."""
+    api = engine.dur_api
+    saved = api._iter_items
+    try:
+        api.clear_cache()
+        api._iter_items = lambda endpoint, params, max_pages=40: iter([])
+        for i in range(api.CACHE_MAX + 20):
+            api.taboo_partners_by_item_seq(f"T{i}")
+        assert api.cache_stats()["entries"] <= api.CACHE_MAX, api.cache_stats()
+    finally:
+        api._iter_items = saved
+        api.clear_cache()
 
 
 if __name__ == "__main__":

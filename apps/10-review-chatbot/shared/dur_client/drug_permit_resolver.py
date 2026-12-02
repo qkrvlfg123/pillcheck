@@ -25,6 +25,7 @@
 
 import json
 import os
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -57,6 +58,7 @@ def _save_cache(cache):
 
 
 _CACHE = _load_cache()
+_CACHE_LOCK = threading.Lock()   # 여러 약을 병렬로 조회할 때 캐시 파일이 깨지지 않게 한다
 
 
 def _get(params, retries=2):
@@ -119,8 +121,9 @@ def resolve_by_product_name(korean_name):
     if key in _CACHE:
         return _CACHE[key]
     result = _simplify(_get({"item_name": korean_name}))
-    _CACHE[key] = result
-    _save_cache(_CACHE)
+    with _CACHE_LOCK:
+        _CACHE[key] = result
+        _save_cache(_CACHE)
     return result
 
 
@@ -130,8 +133,9 @@ def resolve_by_ingredient_eng(eng_ingredient):
     if key in _CACHE:
         return _CACHE[key]
     result = _simplify(_get({"item_ingr_name": eng_ingredient}))
-    _CACHE[key] = result
-    _save_cache(_CACHE)
+    with _CACHE_LOCK:
+        _CACHE[key] = result
+        _save_cache(_CACHE)
     return result
 
 
