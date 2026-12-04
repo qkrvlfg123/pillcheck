@@ -128,6 +128,18 @@ def test_five_drugs_is_polypharmacy_even_if_unknown():
     assert check(["가나약", "다라약", "마바약", "사아약", "자차약"])["axis3_polypharmacy"]["level"] == "HIGH"
 
 
+def test_polypharmacy_levels_follow_drug_count():
+    """다제약물 등급 경계: 3가지 LOW, 4가지 MEDIUM, 5가지 HIGH.
+
+    역방향 시험(tests/selftest_mutations.py M06)에서 기준을 5가지에서 4가지로 내려도
+    깨지는 테스트가 없다는 것이 드러나 추가했다. 4가지 조합을 아무도 검사하지 않았다.
+    """
+    names = ["가나약", "다라약", "마바약", "사아약", "자차약"]
+    for n, want_level, want_pairs in ((2, "NONE", 1), (3, "LOW", 3), (4, "MEDIUM", 6), (5, "HIGH", 10)):
+        axis = check(names[:n])["axis3_polypharmacy"]
+        assert (axis["level"], axis["pairs"], axis["count"]) == (want_level, want_pairs, n), (n, axis)
+
+
 # ---------------------------------------------------------------- 근거 표시·노인주의
 
 def test_report_never_claims_official_dur_data():
@@ -285,6 +297,38 @@ def test_dur_cache_is_bounded():
     finally:
         api._iter_items = saved
         api.clear_cache()
+
+
+def test_dur_taboo_is_detected_in_both_directions():
+    """병용금기는 두 약 중 어느 쪽 품목에 등재돼 있어도 잡아야 한다.
+
+    역방향 시험(tests/selftest_mutations.py M03)에서 역방향 검사를 없애도 깨지는 테스트가
+    없다는 것이 드러나 추가했다. 녹음본의 대표 조합은 양쪽 모두 등재돼 있어 한 방향만
+    검사해도 판정이 같았다. 여기서는 한쪽에만 등재된 상황을 가짜 프로필로 만든다.
+    """
+    import dur_check                     # 엔진이 sys.path 에 dur_client 를 넣어 둔다
+
+    base = {
+        "갑약": {"own_codes": {"CODE_A"}, "taboo_partners": {}},
+        "을약": {"own_codes": {"CODE_B"}, "taboo_partners": {"CODE_A": "시험용 사유"}},
+    }
+
+    def fake_profile(label, product_name=None, eng_ingredient=None, with_cautions=True):
+        d = base[label]
+        return {"label": label, "resolved": True, "item_seq": label, "item_name": label,
+                "own_codes": set(d["own_codes"]), "taboo_partners": dict(d["taboo_partners"]),
+                "cautions": {}}
+
+    saved = dur_check.dur_profile
+    try:
+        dur_check.dur_profile = fake_profile
+        for order in (["갑약", "을약"], ["을약", "갑약"]):
+            out = dur_check.check_interactions([{"label": n} for n in order], with_cautions=False)
+            hits = out["combination_taboo"]
+            assert len(hits) == 1, (order, hits)
+            assert hits[0]["reason"] == "시험용 사유", (order, hits)
+    finally:
+        dur_check.dur_profile = saved
 
 
 def test_dur_equivalence_against_recorded_fixture():

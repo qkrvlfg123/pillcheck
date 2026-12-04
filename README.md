@@ -154,9 +154,12 @@
 | 출처·근거수준·검증 상태를 모두 갖춘 규칙 | 23건 중 23건 (코드, `verify_evidence.py` 실행) |
 | 근거수준 | 강 2, 중 15, 약 6 (코드) |
 | 검증 상태 | 원문확인 12, 기전추론 11 (코드) |
-| 회귀 테스트 | 21개 중 21개 통과 (코드, `python tests/test_engine.py` 실행) |
+| 회귀 테스트 | 27개 중 27개 통과 (코드, `python tests/test_engine.py` 실행) |
+| 테스트의 역방향 시험 | 10가지로 일부러 어긋나게 바꿔 8가지 탐지, 2가지는 근거와 함께 기록 (코드, `python tests/selftest_mutations.py` 실행) |
 
-회귀 테스트 범위: 이름 해석, 제품명 규칙 적용, 중복 계산, 찾지 못한 약 처리, 배포 번들과 원본 일치, DUR 옵션 기본값과 키 없는 오프라인 동작.
+회귀 테스트 범위: 이름 해석, 제품명 규칙 적용, 중복 계산, 다제약물 등급 경계, 찾지 못한 약 처리, 배포 번들과 원본 일치, 병용금기의 양방향 검출, DUR 옵션 기본값과 키 없는 오프라인 동작.
+
+테스트가 실제로 무엇을 막는지는 `tests/selftest_mutations.py` 로 확인한다. 추적 파일 전부를 임시 폴더로 복사해 한 곳씩 어긋나게 바꾸고(주의 유형 조회 차단, 병용금기 한 방향만 검사, 이름 해석을 부분 문자열 일치로, 다제약물 기준 변경, 배포 번들 사본 불일치, 기대 서명 파일 변경 등) 테스트가 FAIL 로 잡아내는지 본다. 10가지 중 8가지가 탐지되고, 남은 2가지는 근거를 적어 뒀다 — `MAX_TRY` 재시도 분기는 녹음본이 덮지 못하는 범위이고, 두 글자 미만 입력 가드는 제거해도 동작이 같은 중립 변경이다. 이 시험에서 드러난 빈틈 둘(다제약물 등급 경계, 병용금기 역방향 검출)은 테스트를 추가해 메웠다.
 
 ### 구조 기반 예측 실험 (ML)
 
@@ -285,7 +288,10 @@ pillcheck/
 ├── ml/ddi-structure-model/  구조(SMILES) 기반 상호작용 예측 실험
 │   ├── src/                 데이터 준비, 학습·평가, 예측 스크립트
 │   └── results/             지표 CSV, 분할 정보, 그림
-├── tests/test_engine.py     엔진 회귀 테스트
+├── tests/
+│   ├── test_engine.py       엔진 회귀 테스트
+│   ├── dur_replay.py        DUR 조회 녹음·재생 대조
+│   └── selftest_mutations.py 회귀 테스트의 역방향 시험
 ├── archive/                 더 이상 쓰지 않는 이전 버전
 ├── render.yaml              10 챗봇 Render 배포 설정
 └── LICENSE
@@ -307,6 +313,8 @@ python3 verify_evidence.py        # 근거 완비 여부 검증 + 근거 장부 
 
 ```bash
 python tests/test_engine.py       # 저장소 루트에서 실행
+python tests/dur_replay.py verify # DUR 판정을 녹음본으로 대조 (네트워크 불필요)
+python tests/selftest_mutations.py  # 위 테스트의 역방향 시험
 ```
 
 ### ML 실험
