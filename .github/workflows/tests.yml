@@ -1,0 +1,24 @@
+# 규칙 엔진 회귀 테스트와 역방향 시험 자동 실행.
+# 전부 표준 라이브러리만 쓰고 네트워크를 타지 않는다. DUR 조회는 저장된 응답 테이프로 대조한다.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 엔진 회귀 테스트
+        run: python tests/test_engine.py
+      - name: DUR 응답 테이프 대조
+        run: python tests/dur_replay.py
+      - name: 역방향 시험 (테스트가 어긋남을 잡는지)
+        run: python tests/selftest_mutations.py
