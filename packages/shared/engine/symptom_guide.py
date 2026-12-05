@@ -69,7 +69,19 @@ def format_symptom(result):
     return "\n".join(L)
 
 
+# 데모 시나리오. symptom_demo.txt 가 이 목록으로 만든 파일이고,
+# tests/repro_check.py 가 두 실행의 출력과 그 파일을 대조한다.
+# 목록을 고치면 symptom_demo.txt 도 함께 다시 만들어야 한다.
+DEMO_SCENARIOS = [
+    ("두통", True),
+    ("소화불량", False),
+    ("콧물", False),
+    ("근육통", True),
+]
+
 if __name__ == "__main__":
-    print(format_symptom(guide_symptom("두통", pregnant=True)))
-    print("\n\n")
-    print(format_symptom(guide_symptom("소화불량")))
+    import sys
+
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    print("\n\n".join(format_symptom(guide_symptom(name, pregnant=preg))
+                      for name, preg in DEMO_SCENARIOS))

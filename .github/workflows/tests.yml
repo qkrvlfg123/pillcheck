@@ -22,3 +22,5 @@ jobs:
         run: python tests/dur_replay.py
       - name: 역방향 시험 (테스트가 어긋남을 잡는지)
         run: python tests/selftest_mutations.py
+      - name: 재실행 일치 (두 번 돌려 판정 비교)
+        run: python tests/repro_check.py
