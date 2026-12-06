@@ -24,7 +24,7 @@
 | 구분 | 출처 | 용도 |
 | --- | --- | --- |
 | 병용금기·노인주의·임부금기 | [식약처 DUR 품목정보 OpenAPI](https://www.data.go.kr/data/15059486/openapi.do), [의약품 제품 허가정보](https://www.data.go.kr/data/15095677/openapi.do) | 제품을 품목기준코드로 변환(허가정보)한 뒤 병용금기·주의를 실시간 조회해 보강. `use_dur` 옵션, 키는 서버에서만 사용 |
-| 병용금기 약물 목록 | [한국의약품안전관리원 병용금기약물](https://www.data.go.kr/data/15089525), [심평원 DUR 목록](https://www.data.go.kr/data/15127983) | DUR 검증 대조 |
+| 병용금기 약물 목록 | [한국의약품안전관리원 병용금기약물](https://www.data.go.kr/data/15089525/fileData.do), [심평원 DUR 목록](https://www.data.go.kr/data/15127983/fileData.do) | DUR 검증 대조 |
 | 제품명에서 성분으로 | [식약처 의약품안전나라](https://nedrug.mfds.go.kr), e약은요, 제품허가정보 API | 제품명 매핑, 미등재 제품 실시간 조회 |
 | 상호작용 근거 | [약학정보원](https://www.health.kr) | 상호작용 규칙의 근거 문헌 |
 | 고령자 주의 약물 | [AGS Beers Criteria 2023](https://doi.org/10.1111/jgs.18372) | 노인주의 축 |
