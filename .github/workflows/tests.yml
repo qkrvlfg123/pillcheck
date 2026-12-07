@@ -26,3 +26,7 @@ jobs:
         run: python tests/repro_check.py
       - name: 재실행 일치 검사 자체의 역방향 시험
         run: python tests/repro_check.py --selftest
+      - name: README 건수와 데이터 파일 대조
+        run: python tests/check_doc_numbers.py
+      - name: README 건수 대조의 역방향 시험
+        run: python tests/check_doc_numbers.py --selftest
