@@ -1,5 +1,7 @@
 # 음성 비서 (Voice Assistant)
 
+배포본: https://voice-assistant-qkrvlfg123.vercel.app (Vercel 서버리스 함수, 키 없이 동작)
+
 10번 챗봇을 말로 쓰는 화면. 마이크 버튼을 누르고 약에 대해 물어보면 음성으로 답한다. 타이핑이 어려운 고령자를 위한 입력 화면.
 
 ## 주요 기능

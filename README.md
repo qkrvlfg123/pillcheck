@@ -1,10 +1,14 @@
 # 필체크 (PillCheck)
 
+[![demo](https://img.shields.io/badge/demo-음성_비서-2e9bcb)](https://voice-assistant-qkrvlfg123.vercel.app)
+
 여러 약을 함께 복용할 때의 위험을 출처가 붙은 규칙 데이터로 확인하는 서비스. 병용금기, 성분 중복, 다제약물, 노인주의를 한 번에 점검하고, 위험이 확인되면 가까운 약국·병원 상담으로 연결.
 
 **핵심 결과: 출처가 붙은 상호작용 규칙 23건과 식약처 DUR OpenAPI 실시간 조회로 판정** · **구조 기반 DDI 예측 실험(LightGBM) PR-AUC — 한쪽만 새 약 0.481, 둘 다 새 약 0.292**(양성 비율 0.13, 빈도 베이스라인 대비 +0.16)
 
 규칙의 근거수준은 공개 문헌·허가사항만으로 정한 초기값이며 약사·의사 검토 전. 구조 모델은 사람이 검토할 후보를 추리는 용도.
+
+**말로 물어보기 — [음성 비서](https://voice-assistant-qkrvlfg123.vercel.app).** 마이크 버튼을 누르고 "타이레놀이랑 아스피린 같이 먹어도 돼?" 라고 말하면 브라우저 음성 인식이 받아쓰고, 약물 4축 엔진이 판정한 결과를 음성으로 읽어 준다. 타이핑이 어려운 고령자를 위한 입력 화면. 키 없이 동작하며 판정은 자체 구축 규칙 23건 기준(식약처 DUR 보강은 이 배포에서 꺼져 있다).
 
 표기 규칙: 수치 뒤의 (코드)는 저장소 안의 데이터·결과 파일이나 스크립트 실행으로 확인한 값, (기록)은 문서에만 남아 있고 저장소 안에 계산 결과 파일이 없는 값.
 
@@ -344,9 +348,9 @@ python src/02_train_evaluate.py --seeds 0   # 시드 1개만
 | 09 블로그 | Supabase SQL Editor에서 `supabase/schema.sql` 실행, `.env.local` 작성(`.env.local.example` 참고), `cd apps/09-health-blog && npm install && npm run dev`, http://localhost:3000 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` |
 | 10 챗봇 | `cd apps/10-review-chatbot && pip install -r requirements.txt && uvicorn app.main:app --reload`, http://localhost:8000 | 약물 상담은 없음. RAG는 `GEMINI_API_KEY`, `PINECONE_API_KEY`와 `pip install -r requirements-rag.txt`. DUR 보강은 `DUR_SERVICE_KEY` (`.env.example` 참고) |
 | 11 약국지도 | `index.html`에 카카오 JavaScript 키 입력, `cd apps/11-pharmacy-map && python -m http.server 5500`, http://localhost:5500 | 카카오 JavaScript 키 (카카오 개발자 콘솔에서 `http://localhost:5500` 도메인 등록 필요) |
-| 음성 | 10 챗봇 서버 실행 후 http://localhost:8000/voice | 10 챗봇과 동일 |
+| 음성 | 배포본 https://voice-assistant-qkrvlfg123.vercel.app · 로컬은 10 챗봇 서버 실행 후 http://localhost:8000/voice | 없음 (배포본) · 로컬은 10 챗봇과 동일 |
 
-앱별 상세 설정은 각 폴더의 `README.md`에 있다. 10 챗봇은 [`render.yaml`](render.yaml)로 Render에 배포할 수 있다.
+앱별 상세 설정은 각 폴더의 `README.md`에 있다. 10 챗봇은 [`render.yaml`](render.yaml)로 Render에 배포할 수 있다. 음성 비서는 Vercel 서버리스 함수(`apps/voice-assistant/api/chat.py`)로 올라가 있고, 그 함수가 쓰는 엔진 사본이 원본과 같은지는 `tests/test_engine.py`의 `test_deploy_bundles_match_source`가 파일 9개를 바이트 단위로 대조한다.
 
 ## 라이선스
 
