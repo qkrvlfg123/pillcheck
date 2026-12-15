@@ -108,7 +108,7 @@
 
 ### 7. DUR에 없는 조합, 구조 기반 예측 실험 (ML)
 
-위 엔진은 등록된 조합만 판정한다. 조회 결과가 없을 때 "안전함"과 "아직 모름"을 구분하지 못한다. 이 빈틈을 다뤄 보려고 두 약물의 분자 구조(SMILES)만으로 상호작용 등록 여부를 예측하는 모델을 별도 모듈로 실험. 상세는 [`ml/ddi-structure-model/README.md`](ml/ddi-structure-model/README.md)에 있다.
+위 엔진은 등록된 조합만 판정한다. 조회 결과가 없을 때 "안전함"과 "아직 모름"을 구분하지 못한다. 이 빈틈을 다뤄 보려고 두 약물의 분자 구조(SMILES)만으로 상호작용 등록 여부를 예측하는 모델을 별도 모듈로 실험이다. 상세는 [`ml/ddi-structure-model/README.md`](ml/ddi-structure-model/README.md)에 있다.
 
 | 단계 | 내용 |
 | --- | --- |
