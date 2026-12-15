@@ -281,10 +281,10 @@ def main():
             lines += ["## 어긋난 항목", "", *[f"- {line}" for line in bad], ""]
         lines += [
             "## 덮지 못한 범위", "",
-            "- 식약처 DUR 라이브 조회는 서비스키가 있어야 하고 응답이 바뀔 수 있어 비교 대상이 아님. "
+            "- 식약처 DUR 라이브 조회는 서비스키가 있어야 하고 응답이 바뀔 수 있어 비교 대상이 아니다. "
             "녹음본(`tests/fixtures/dur_tape.json.gz`)으로 판정 불변만 확인.",
             "- 구조 기반 예측 실험(`ml/ddi-structure-model`)은 44MB 다운로드와 약 10분 학습이 "
-            "필요해 넣지 않음. 시드 3개의 값은 `results/metrics_by_seed.csv` 에 남아 있음.",
+            "필요해 넣지 않음. 시드 3개의 값은 `results/metrics_by_seed.csv` 에 남아 있다.",
             "", ]
         out.write_text("\n".join(lines), encoding="utf-8")
         print(f"\n기록: {out}")
