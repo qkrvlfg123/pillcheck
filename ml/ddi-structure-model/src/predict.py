@@ -1,14 +1,14 @@
 """
-predict.py — 두 약물의 SMILES 를 넣으면 상호작용 등록 가능성 점수를 돌려준다. (연구용 데모)
+predict.py — 두 약물의 SMILES 를 넣으면 상호작용 등록 가능성 점수를 돌려줍니다. (연구용 데모)
 
 실행 예 (와파린 + 이부프로펜):
   python src/predict.py "CC(=O)CC(C1=CC=CC=C1)C1=C(O)C2=CC=CC=C2OC1=O" "CC(C)CC1=CC=C(C=C1)C(C)C(O)=O"
 
 주의
-- 이 점수는 "DrugBank 에 상호작용으로 등록된 쌍과 구조가 닮은 정도"이지 임상적 위험도가 아니다.
-- PillCheck 의 판정 원칙은 "판정은 공식 데이터(DUR)가 한다"이다. 이 모델은 그 판정을 대체하지 않으며,
-  서비스 엔진(packages/shared)에 연결되어 있지 않다.
-- 학습 데이터에 없던 새 약일수록 신뢰도가 낮다 (README 의 S2/S3 결과 참고).
+- 이 점수는 "DrugBank 에 상호작용으로 등록된 쌍과 구조가 닮은 정도"이지 임상적 위험도가 아닙니다.
+- PillCheck 의 판정 원칙은 "판정은 공식 데이터(DUR)가 합니다"입니다. 이 모델은 그 판정을 대체하지 않으며,
+  서비스 엔진(packages/shared)에 연결되어 있지 않습니다.
+- 학습 데이터에 없던 새 약일수록 신뢰도가 낮습니다 (README 의 S2/S3 결과 참고).
 """
 import sys
 
@@ -25,7 +25,7 @@ def predict_pair(smiles_a: str, smiles_b: str) -> float:
     model_file = MODEL_DIR / "ddi_lgbm_seed0.txt"
     if not model_file.exists():
         raise FileNotFoundError("모델이 없습니다. 먼저 `python src/02_train_evaluate.py` 를 실행하세요.")
-    # 경로에 한글이 있어도 읽히도록 파일 내용을 문자열로 넘긴다
+    # 경로에 한글이 있어도 읽히도록 파일 내용을 문자열로 넘깁니다
     booster = lgb.Booster(model_str=model_file.read_text(encoding="utf-8"))
     x = pair_features(fa[None, :], fb[None, :]).astype(np.float32)
     return float(booster.predict(x)[0])

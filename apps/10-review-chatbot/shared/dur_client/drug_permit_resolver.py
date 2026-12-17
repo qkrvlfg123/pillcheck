@@ -3,8 +3,8 @@
 =============================================
 
 식약처 '의약품 제품 허가정보' API(DrugPrdtPrmsnInfoService08)로 제품명/영문
-성분명을 품목기준코드(ITEM_SEQ)로 바꾼다. 이 코드는 DUR품목정보 API의 itemSeq와
-같은 값이라 그대로 DUR 조회(dur_api)에 넘길 수 있다.
+성분명을 품목기준코드(ITEM_SEQ)로 바꿉니다. 이 코드는 DUR품목정보 API의 itemSeq와
+같은 값이라 그대로 DUR 조회(dur_api)에 넘길 수 있습니다.
 
 실측으로 확인한 동작(2026-11-22):
 - End Point: apis.data.go.kr/1471000/DrugPrdtPrmsnInfoService08
@@ -13,14 +13,14 @@
     · item_ingr_name 주성분(**영문**, 예: "Warfarin". 한글은 매칭 안 됨)
   응답 필드: ITEM_SEQ, ITEM_NAME, ITEM_ENG_NAME, ENTP_NAME, ITEM_INGR_NAME(영문),
             CANCEL_NAME(정상/취소), ETC_OTC_CODE 등.
-- **중요**: 한글 쿼리는 UTF-8로 인코딩해야 한다. (Windows 셸의 curl 인자는 한글을
-  깨뜨려 0건이 되므로, requests/urllib로 UTF-8 호출한다.)
+- **중요**: 한글 쿼리는 UTF-8로 인코딩해야 합니다. (Windows 셸의 curl 인자는 한글을
+  깨뜨려 0건이 되므로, requests/urllib로 UTF-8 호출합니다.)
 
-서비스키는 dur_api와 같은 DUR_SERVICE_KEY를 쓴다(.env 또는 환경변수).
-정적 캐시(dur_resolve_cache.json)에 결과를 저장해, 다음부터는 API 없이 쓴다
+서비스키는 dur_api와 같은 DUR_SERVICE_KEY를 씁니다(.env 또는 환경변수).
+정적 캐시(dur_resolve_cache.json)에 결과를 저장해, 다음부터는 API 없이 씁니다
 (사용자 요청: 정적 매핑 + 실시간 폴백).
 
-* 제품 성분·허가는 바뀔 수 있다. 최종 확인은 식약처 데이터/약사가 한다.
+* 제품 성분·허가는 바뀔 수 있습니다. 최종 확인은 식약처 데이터/약사가 합니다.
 """
 
 import json
@@ -58,7 +58,7 @@ def _save_cache(cache):
 
 
 _CACHE = _load_cache()
-_CACHE_LOCK = threading.Lock()   # 여러 약을 병렬로 조회할 때 캐시 파일이 깨지지 않게 한다
+_CACHE_LOCK = threading.Lock()   # 여러 약을 병렬로 조회할 때 캐시 파일이 깨지지 않게 합니다
 
 
 def _get(params, retries=2):

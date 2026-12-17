@@ -2,16 +2,16 @@
 DUR 조회 녹음·재생 — 판정이 바뀌지 않았는지 네트워크 없이 확인하는 도구
 =====================================================================
 
-왜 필요한가에 대한 설명이 아니라, 무엇을 보장하는지에 대한 설명이다.
+왜 필요한가에 대한 설명이 아니라, 무엇을 보장하는지에 대한 설명입니다.
 
-DUR 경로는 외부 API(식약처 DUR 품목정보·의약품 허가정보)에 의존한다. 그래서
+DUR 경로는 외부 API(식약처 DUR 품목정보·의약품 허가정보)에 의존합니다. 그래서
 "코드를 바꿨는데 판정이 그대로인가"를 라이브 호출로 확인하면 식약처 응답 변동·
-일시 500 이 섞여 코드 탓인지 네트워크 탓인지 구분되지 않는다.
+일시 500 이 섞여 코드 탓인지 네트워크 탓인지 구분되지 않습니다.
 
 이 도구는 외부 응답을 한 번 녹음해 고정한 뒤(`record`), 같은 녹음을 코드에
-재생해(`verify`) 판정 서명을 기대값과 대조한다. 네트워크·서비스키 없이 돌아가며,
+재생해(`verify`) 판정 서명을 기대값과 대조합니다. 네트워크·서비스키 없이 돌아가며,
 요청을 (엔드포인트, 파라미터) 키로 찾으므로 캐시나 병렬 조회처럼 **요청 순서가
-달라지는 변경에도 그대로 쓸 수 있다**.
+달라지는 변경에도 그대로 쓸 수 있습니다**.
 
 쓰는 법:
     python tests/dur_replay.py verify     # 녹음본으로 재생해 기대값과 대조(네트워크 불필요)
@@ -20,16 +20,16 @@ DUR 경로는 외부 API(식약처 DUR 품목정보·의약품 허가정보)에 
     python tests/dur_replay.py show       # 현재 녹음본으로 뽑은 서명을 보기
 
 덮는 범위와 덮지 못하는 것:
-- 일부러 동작을 바꿔보고 차이가 보고되는지 확인한다. 이 시험은 손으로 하지 않고
-  `tests/selftest_mutations.py` 가 매번 같은 방식으로 돌린다(2026-12-04 자동화).
-  주의 유형 수집을 막으면 차이를 잡아낸다(M01).
+- 일부러 동작을 바꿔보고 차이가 보고되는지 확인합니다. 이 시험은 손으로 하지 않고
+  `tests/selftest_mutations.py` 가 매번 같은 방식으로 돌립니다(2026-12-04 자동화).
+  주의 유형 수집을 막으면 차이를 잡아냅니다(M01).
 - 반면 `dur_check.MAX_TRY`(첫 후보 제품에 병용금기 등재가 없을 때 다음 후보를 시도하는
-  횟수)를 3에서 1로 줄여도 차이가 없다(M02). 녹음에 담긴 약 48개 중 "첫 후보는 등재가 없고
-  뒤 후보에는 있는" 약이 없어서, 이 조합들에서는 재시도 분기가 판정을 바꾸지 않는다.
-  **MAX_TRY 관련 회귀는 이 녹음본으로 잡히지 않는다.** 잡으려면 그 분기를 실제로 타는
-  약을 찾아 CASES 와 녹음본에 추가해야 한다.
-- 병용금기를 한 방향만 검사하도록 바꿔도 녹음본으로는 차이가 없었다(대표 조합이 양쪽 모두
-  등재돼 있다). 이쪽은 가짜 프로필을 쓰는 단위 테스트로 덮었다
+  횟수)를 3에서 1로 줄여도 차이가 없습니다(M02). 녹음에 담긴 약 48개 중 "첫 후보는 등재가 없고
+  뒤 후보에는 있는" 약이 없어서, 이 조합들에서는 재시도 분기가 판정을 바꾸지 않습니다.
+  **MAX_TRY 관련 회귀는 이 녹음본으로 잡히지 않습니다.** 잡으려면 그 분기를 실제로 타는
+  약을 찾아 CASES 와 녹음본에 추가해야 합니다.
+- 병용금기를 한 방향만 검사하도록 바꿔도 녹음본으로는 차이가 없었습니다(대표 조합이 양쪽 모두
+  등재돼 있습니다). 이쪽은 가짜 프로필을 쓰는 단위 테스트로 덮었다
   (`test_dur_taboo_is_detected_in_both_directions`).
 
 대조 항목(서명):
@@ -47,10 +47,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 FIXTURES = os.path.join(HERE, "fixtures")
-TAPE_PATH = os.path.join(FIXTURES, "dur_tape.json.gz")   # 응답 본문이 커서 압축해 둔다
+TAPE_PATH = os.path.join(FIXTURES, "dur_tape.json.gz")   # 응답 본문이 커서 압축해 둡니다
 EXPECTED_PATH = os.path.join(FIXTURES, "dur_expected.json")
 
-# 대표 조합 — DUR 경로의 분기를 모두 지나도록 고른다.
+# 대표 조합 — DUR 경로의 분기를 모두 지나도록 고릅니다.
 CASES = [
     ["심바스타틴", "클래리스로마이신"],   # 병용금기 검출(근병증·횡문근융해)
     ["돔페리돈", "에스시탈로프람"],       # 병용금기 검출(QTc 연장)
@@ -76,7 +76,7 @@ def _write_json(path, obj, indent=0):
 
 
 def tape_key(endpoint, params):
-    """녹음 키 — 요청 순서와 무관하게 찾도록 (엔드포인트, 정렬된 파라미터)로 만든다."""
+    """녹음 키 — 요청 순서와 무관하게 찾도록 (엔드포인트, 정렬된 파라미터)로 만듭니다."""
     return json.dumps([endpoint, sorted((str(k), str(v)) for k, v in params.items())],
                       ensure_ascii=False, sort_keys=True)
 
@@ -86,13 +86,13 @@ def case_id(case):
 
 
 def signature(engine, drugs):
-    """한 조합의 판정 결과를 비교 가능한 형태로 납작하게 만든다."""
+    """한 조합의 판정 결과를 비교 가능한 형태로 납작하게 만듭니다."""
     r = engine.check(list(drugs), use_dur=True)
     d = r.get("dur") or {}
     return {
         "available": d.get("available"),
         "taboo": sorted([h["a"], h["b"], h["reason"]] for h in d.get("combination_taboo") or []),
-        # JSON 왕복 후에도 같은 모양이어야 하므로 전부 리스트로 둔다(튜플은 리스트로 바뀐다)
+        # JSON 왕복 후에도 같은 모양이어야 하므로 전부 리스트로 둡니다(튜플은 리스트로 바뀝니다)
         "profiles": sorted([p["label"], p["item_seq"], p["item_name"],
                             sorted([k, v] for k, v in p["taboo_partners"].items()),
                             sorted(p["own_codes"]),
@@ -107,15 +107,15 @@ def signature(engine, drugs):
 
 
 def _load_engine():
-    """배포 번들과 같은 방식으로 엔진을 올린다(테스트가 쓰는 경로와 일치)."""
+    """배포 번들과 같은 방식으로 엔진을 올립니다(테스트가 쓰는 경로와 일치)."""
     sys.path.insert(0, os.path.join(ROOT, "apps", "10-review-chatbot", "app"))
-    import drug_advisor  # noqa: F401  경로를 sys.path 에 넣는다
+    import drug_advisor  # noqa: F401  경로를 sys.path 에 넣습니다
     import drug_interaction as engine
     return engine, engine.dur_api, sys.modules["drug_permit_resolver"]
 
 
 def install_replay(engine, api, resolver, tape):
-    """외부 호출을 녹음 재생으로 바꾼다. 녹음에 없는 요청은 즉시 드러나게 예외로 만든다."""
+    """외부 호출을 녹음 재생으로 바꿉니다. 녹음에 없는 요청은 즉시 드러나게 예외로 만듭니다."""
     missing = []
 
     def play_dur(endpoint, params, _retries=2):
@@ -145,10 +145,10 @@ def fixture_exists():
 
 
 def signatures_from_tape():
-    """녹음본으로 재생해 대표 조합의 서명을 만든다. (서명, 녹음 누락 목록)
+    """녹음본으로 재생해 대표 조합의 서명을 만듭니다. (서명, 녹음 누락 목록)
 
     끝나면 교체했던 함수를 되돌린다 — 같은 프로세스에서 이어 도는 다른 테스트가
-    재생 상태를 물려받지 않게 하기 위함이다.
+    재생 상태를 물려받지 않게 하기 위함입니다.
     """
     engine, api, resolver = _load_engine()
     tape = _read_json(TAPE_PATH)
@@ -164,7 +164,7 @@ def signatures_from_tape():
 
 
 def verify():
-    """기대값과 다른 항목을 돌려준다. 빈 리스트면 일치."""
+    """기대값과 다른 항목을 돌려줍니다. 빈 리스트면 일치."""
     got, missing = signatures_from_tape()
     want = _read_json(EXPECTED_PATH)
     diffs = []
@@ -184,10 +184,10 @@ def verify():
 
 
 def record():
-    """식약처를 실제 호출해 녹음본과 기대값을 다시 만든다. DUR_SERVICE_KEY 필요."""
+    """식약처를 실제 호출해 녹음본과 기대값을 다시 만듭니다. DUR_SERVICE_KEY 필요."""
     engine, api, resolver = _load_engine()
     if not api.SERVICE_KEY:
-        raise SystemExit("DUR_SERVICE_KEY 가 없다. 환경변수나 dur_client/.env 에 넣고 다시 실행한다.")
+        raise SystemExit("DUR_SERVICE_KEY 가 없습니다. 환경변수나 dur_client/.env 에 넣고 다시 실행합니다.")
     tape = {"dur": {}, "resolve": {}}
     od, orr = api._get, resolver._get
 

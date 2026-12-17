@@ -1,6 +1,6 @@
 import DrugDemo from "@/components/DrugDemo";
 
-// 배포된 각 앱 주소. 랜딩에서 여기로 이어진다.
+// 배포된 각 앱 주소. 랜딩에서 여기로 이어집니다.
 const APPS = {
   chatbot: "https://pillcheck-21hy.onrender.com", // 10 · 약물 상담 챗봇
   blog: "https://09-health-blog.vercel.app", // 09 · 건강 블로그

@@ -1,9 +1,9 @@
 """
-약물 상담 로직 — 4축 엔진을 챗봇용으로 감싼다.
-키(Pinecone/LLM) 없이도 항상 작동한다. 판정은 shared 엔진의 자체 규칙 데이터로 한다.
+약물 상담 로직 — 4축 엔진을 챗봇용으로 감쌉니다.
+키(Pinecone/LLM) 없이도 항상 작동합니다. 판정은 shared 엔진의 자체 규칙 데이터로 합니다.
 
-한계: 문장에서 사전에 있는 약 이름만 찾는다. 사전에 없는 약 이름은 문장에서 알아볼 수 없어
-      검사에서 빠지며, 빠졌다는 사실도 알려 주지 못한다. "안 먹어요" 같은 부정 표현도 구분하지 못한다.
+한계: 문장에서 사전에 있는 약 이름만 찾습니다. 사전에 없는 약 이름은 문장에서 알아볼 수 없어
+      검사에서 빠지며, 빠졌다는 사실도 알려 주지 못합니다. "안 먹어요" 같은 부정 표현도 구분하지 못합니다.
 """
 
 import os
@@ -29,7 +29,7 @@ except Exception:
 
 def extract_drugs_detailed(text: str):
     """
-    사용자 메시지에서 약을 뽑되, 정확한 것과 일상어(대략적)를 구분한다.
+    사용자 메시지에서 약을 뽑되, 정확한 것과 일상어(대략적)를 구분합니다.
     반환: {"precise": [이름...], "colloquial": [(일상어, drug_id)...]}
     """
     precise = []          # 문장에 나온 순서와 무관하게, 긴 이름부터 찾은 순서
@@ -37,7 +37,7 @@ def extract_drugs_detailed(text: str):
     colloquial = []
 
     # 1) 정확한 매칭 (제품명·성분명·별칭)
-    #    긴 이름부터 찾고, 찾은 자리는 가린다. 이렇게 하지 않으면 약 하나가 여러 개로 세어진다.
+    #    긴 이름부터 찾고, 찾은 자리는 가립니다. 이렇게 하지 않으면 약 하나가 여러 개로 세어집니다.
     #    예: "타이레놀8시간이알서방정" 안의 "타이레놀"이 또 잡혀 '아세트아미노펜 중복'으로 나오던 문제
     masked = text
     for name in _CANDIDATE_NAMES:
@@ -51,7 +51,7 @@ def extract_drugs_detailed(text: str):
         precise.append(name)
 
     # 2) 일상어 매칭 (혈압약, 당뇨약 등) — 정확한 걸로 안 잡힌 것만
-    #    '혈압', '당뇨' 같은 질환명은 약이 아니므로 쓰지 않는다.
+    #    '혈압', '당뇨' 같은 질환명은 약이 아니므로 쓰지 않습니다.
     #    ("혈압이 높은데 타이레놀 먹어도 되나"에서 혈압약을 먹는 것으로 해석하던 문제)
     precise_rx = {rx for n in precise for rx in engine.rule_ids_of(engine.resolve_drug(n))}
     for word in sorted(_COLLOQUIAL.keys(), key=len, reverse=True):
@@ -65,7 +65,7 @@ def extract_drugs_detailed(text: str):
     return {"precise": precise, "colloquial": colloquial}
 
 
-# 일상어 중 '약'을 가리키는 말의 끝 글자. 질환명('혈압', '당뇨', '고지혈증')은 제외된다.
+# 일상어 중 '약'을 가리키는 말의 끝 글자. 질환명('혈압', '당뇨', '고지혈증')은 제외됩니다.
 _DRUG_WORD_ENDINGS = ("약", "제", "항히스타민")
 
 
@@ -92,7 +92,7 @@ _CANDIDATE_NAMES = _build_candidate_names()
 
 
 def _find_id(name):
-    """정확 매칭된 이름의 drug_id를 찾는다 (중복 방지용)."""
+    """정확 매칭된 이름의 drug_id를 찾습니다 (중복 방지용)."""
     d = engine.resolve_drug(name)
     return d.get("drug_id") if d else None
 
@@ -111,7 +111,7 @@ def extract_drug_names(text: str) -> list:
 
 def is_drug_question(text: str) -> bool:
     """이 메시지가 약물 상담인지 판단."""
-    # '약', '같이', '함께'만으로는 판단하지 않는다.
+    # '약', '같이', '함께'만으로는 판단하지 않습니다.
     # ("예약 변경하고 싶어요", "같이 쓰기 좋은 청소기 추천"이 약물 상담으로 가던 문제)
     keywords = ["먹어도", "복용", "상호작용", "부작용", "병용", "약을", "약이랑", "약하고", "약 먹", "무슨 약", "어떤 약"]
     has_keyword = any(k in text for k in keywords) and "예약" not in text

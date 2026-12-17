@@ -1,5 +1,5 @@
 """
-01_prepare_data.py — 원본 DDI 데이터를 내려받아 정제하고 약물별 지문을 계산한다.
+01_prepare_data.py — 원본 DDI 데이터를 내려받아 정제하고 약물별 지문을 계산합니다.
 
 실행:  python src/01_prepare_data.py
 
@@ -44,10 +44,10 @@ def main():
     fingerprints = np.vstack([fp for fp in fps if fp is not None])
 
     # ---- 3) 구조가 같은 약물 묶기 (누수 방지용 그룹) -----------------------------
-    # 같은 분자가 서로 다른 ID 로 등록되어 있을 수 있다. 이 둘이 학습/시험에 갈라져 들어가면
-    # "처음 보는 약"이라고 평가했지만 사실은 본 구조인 셈이 된다(데이터 누수).
+    # 같은 분자가 서로 다른 ID 로 등록되어 있을 수 있습니다. 이 둘이 학습/시험에 갈라져 들어가면
+    # "처음 보는 약"이라고 평가했지만 사실은 본 구조인 셈이 됩니다(데이터 누수).
     # 표준화한 SMILES 가 같으면, 그리고 지문이 완전히 같으면 같은 group_id 를 줘서
-    # 분할할 때 항상 같은 쪽에 들어가게 한다.
+    # 분할할 때 항상 같은 쪽에 들어가게 합니다.
     drugs["canonical"] = drugs["smiles"].map(canonical_smiles)
     fp_key = [fp.tobytes() for fp in fingerprints]
     drugs["group_id"] = pd.factorize(pd.Series(fp_key))[0]
@@ -58,8 +58,8 @@ def main():
 
     # ---- 4) 양성 쌍 정리 ------------------------------------------------------
     # (A,B) 와 (B,A) 는 같은 쌍이므로 작은 번호를 앞에 두어 통일한 뒤 중복 제거.
-    # 같은 쌍이 상호작용 유형만 달리해 여러 번 나오는 경우가 있어서 필요하다.
-    # 이 중복을 그대로 두면 같은 쌍이 학습과 시험에 동시에 들어갈 수 있다(누수).
+    # 같은 쌍이 상호작용 유형만 달리해 여러 번 나오는 경우가 있어서 필요합니다.
+    # 이 중복을 그대로 두면 같은 쌍이 학습과 시험에 동시에 들어갈 수 있습니다(누수).
     keep = raw["ID1"].isin(idx_of) & raw["ID2"].isin(idx_of)
     i = raw.loc[keep, "ID1"].map(idx_of).to_numpy()
     j = raw.loc[keep, "ID2"].map(idx_of).to_numpy()
