@@ -63,9 +63,9 @@
 | `GET` | `/voice` | 음성 비서 화면 |
 | `GET` | `/health` | 상태 + RAG 활성 여부 |
 | `GET` | `/common-drugs` | '약 고르기' 버튼용 카테고리별 약 목록 |
-| `GET` | `/dur-status` | 서버에 DUR 키가 있는지 여부(`dur_available`). 키 값은 반환하지 않는다 |
+| `GET` | `/dur-status` | 서버에 DUR 키가 있는지 여부(`dur_available`). 키 값은 반환하지 않습니다 |
 | `POST` | `/chat` | `{ message, age? }`. 자동 라우팅(약물 상담 / 리뷰 RAG) |
-| `POST` | `/drug-check` | `{ drugs: [...], age?, use_dur? }`. 약 목록으로 직접 상호작용 검사. 약은 15개까지만 받는다(`MAX_DRUGS`). `use_dur` 기본값은 `false` |
+| `POST` | `/drug-check` | `{ drugs: [...], age?, use_dur? }`. 약 목록으로 직접 상호작용 검사. 약은 15개까지만 받습니다(`MAX_DRUGS`). `use_dur` 기본값은 `false` |
 
 API 문서: http://localhost:8000/docs
 
