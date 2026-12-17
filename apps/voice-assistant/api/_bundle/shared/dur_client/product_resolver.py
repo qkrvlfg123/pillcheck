@@ -2,15 +2,15 @@
 제품명 → 성분 해석기
 ====================
 
-사용자가 '게보린', '이지엔6에이스' 같은 제품명을 입력하면 주성분으로 바꾼다.
+사용자가 '게보린', '이지엔6에이스' 같은 제품명을 입력하면 주성분으로 바꿉니다.
 같은 브랜드도 종류별로 성분이 다를 수 있으므로(예: 이지엔6 시리즈) 제품 단위로
-매핑한다.
+매핑합니다.
 
 해석 순서:
   1순위 - 로컬 검증 매핑(product_ingredient_map.json) — 흔한 제품, 오프라인 동작
   2순위 - 식약처 e약은요/의약품허가정보 API — 매핑에 없는 제품 실시간 조회
 
-* 제품 성분은 리뉴얼로 바뀔 수 있다. 최종 확인은 식약처 API/약사가 한다.
+* 제품 성분은 리뉴얼로 바뀔 수 있습니다. 최종 확인은 식약처 API/약사가 합니다.
 """
 
 import json
@@ -20,7 +20,7 @@ import sys
 
 HERE = os.path.dirname(__file__)
 DATA_DIR = os.path.join(HERE, "..", "data")
-DUR_DIR = os.path.join(HERE)  # e약은요 클라이언트도 dur_client에 둔다
+DUR_DIR = os.path.join(HERE)  # e약은요 클라이언트도 dur_client에 둡니다
 
 
 def _load(name):
@@ -53,7 +53,7 @@ def resolve_product(query):
         return None
 
     # 1순위: 로컬 검증 매핑 (제품명·별칭 정확 일치)
-    # 이전에는 부분 일치(q in name or name in q)였는데, 같은 브랜드의 다른 제품으로 잘못 해석됐다.
+    # 이전에는 부분 일치(q in name or name in q)였는데, 같은 브랜드의 다른 제품으로 잘못 해석됐습니다.
     # 예: '이지엔6'(시리즈 5종 중 불명) → 아세트아미노펜 제품, '타이레놀콜드' → 일반 타이레놀
     for p in _PRODUCT_MAP:
         names = [p["product"]] + p.get("aliases", [])

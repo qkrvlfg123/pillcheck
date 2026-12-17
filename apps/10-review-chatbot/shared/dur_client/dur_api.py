@@ -2,37 +2,37 @@
 식약처 DUR(의약품안전사용서비스) 품목정보 API 클라이언트
 =========================================================
 
-식약처 공식 DUR 데이터를 조회해 그대로 전달한다. 이 모듈은 자체 판단을 하지
-않는다 — 식약처 API 결과를 정규화해서 넘길 뿐이다.
+식약처 공식 DUR 데이터를 조회해 그대로 전달합니다. 이 모듈은 자체 판단을 하지
+않습니다. 식약처 API 결과를 정규화해서 넘길 뿐입니다.
 
 중요(실측으로 확인된 API 동작, 2026-11-22):
 - 기준 서비스: DURPrdlstInfoService03
   End Point: https://apis.data.go.kr/1471000/DURPrdlstInfoService03
-- 이 API는 **코드로만** 필터링된다. 실제로 동작하는 필터는 다음뿐이다:
+- 이 API는 **코드로만** 필터링됩니다. 실제로 동작하는 필터는 다음뿐입니다:
     · itemSeq  (품목기준코드)      예: "200000913"
     · ingrCode (DUR 성분코드)      예: "D000027"(심바스타틴)
-  한글 성분명(ingrName/ingrKorName 등)과 itemName(부분검색)은 **동작하지 않는다**
+  한글 성분명(ingrName/ingrKorName 등)과 itemName(부분검색)은 **동작하지 않습니다**
   (무시되어 전체가 반환되거나 0건). 따라서 제품명은 먼저 품목기준코드로
-  바꿔야 한다(product_resolver / e약은요 참고).
+  바꿔야 합니다(product_resolver / e약은요 참고).
 - 한 품목의 병용금기는 상대 품목 단위로 중복 나열되므로(품목 폭증),
-  상호작용 판정에는 MIXTURE_INGR_CODE(상대 성분코드)로 중복 제거해서 쓴다.
+  상호작용 판정에는 MIXTURE_INGR_CODE(상대 성분코드)로 중복 제거해서 씁니다.
 
-요청에는 data.go.kr에서 발급받은 서비스키가 필요하다. 환경변수 DUR_SERVICE_KEY
-또는 이 디렉터리의 .env(DUR_SERVICE_KEY=...) 로 주입한다(.env는 커밋 금지).
+요청에는 data.go.kr에서 발급받은 서비스키가 필요합니다. 환경변수 DUR_SERVICE_KEY
+또는 이 디렉터리의 .env(DUR_SERVICE_KEY=...) 로 주입합니다(.env는 커밋 금지).
 
 응답 지연에 대한 처리(2026-12-02):
-- 한 번 조회한 품목코드 단위 결과는 프로세스 안 TTL 캐시에 둔다. DUR 데이터는 월 단위
-  갱신이고 한 요청에서 같은 품목을 여러 번 조회하므로 같은 값을 다시 받아올 이유가 없다.
-  TTL은 환경변수 DUR_CACHE_TTL(초, 기본 86400), 0이면 캐시를 쓰지 않는다. 디스크에는
-  쓰지 않는다(배포 환경 디스크가 휘발성이라 의미 없음).
-- 품목 단위 주의 유형 조회는 유형별로 독립이라 병렬로 보낸다. 동시 요청 수는 환경변수
+- 한 번 조회한 품목코드 단위 결과는 프로세스 안 TTL 캐시에 둡니다. DUR 데이터는 월 단위
+  갱신이고 한 요청에서 같은 품목을 여러 번 조회하므로 같은 값을 다시 받아올 이유가 없습니다.
+  TTL은 환경변수 DUR_CACHE_TTL(초, 기본 86400), 0이면 캐시를 쓰지 않습니다. 디스크에는
+  쓰지 않습니다(배포 환경 디스크가 휘발성이라 의미 없음).
+- 품목 단위 주의 유형 조회는 유형별로 독립이라 병렬로 보냅니다. 동시 요청 수는 환경변수
   DUR_MAX_WORKERS(기본 4)로 제한하고, 세마포어로 이 모듈 전체의 동시 HTTP 수를 묶는다
   (식약처 API가 과한 동시 요청에 500을 반환하는 것을 피하기 위함).
-- 캐시는 판정 결과를 바꾸지 않는다 — 같은 입력이면 같은 출력이다.
+- 캐시는 판정 결과를 바꾸지 않습니다. 같은 입력이면 같은 출력입니다.
 
-* 의료기기가 아니며 진단·처방을 하지 않는다. 식약처 공식 데이터를 조회해 전달하는
-  참고용이며, 최종 판단은 의사·약사가 한다.
-* DB 미등재가 안전을 의미하지 않는다 — 등재되지 않은 위험이 있을 수 있다.
+* 의료기기가 아니며 진단·처방을 하지 않습니다. 식약처 공식 데이터를 조회해 전달하는
+  참고용이며, 최종 판단은 의사·약사가 합니다.
+* DB 미등재가 안전을 의미하지 않습니다. 등재되지 않은 위험이 있을 수 있습니다.
 """
 
 import copy
@@ -111,7 +111,7 @@ _http_sem = threading.BoundedSemaphore(MAX_WORKERS)   # 이 모듈의 동시 HTT
 
 
 def _cached(fn):
-    """품목코드 단위 조회 결과를 TTL 캐시에 보관한다. 오류는 캐시하지 않는다."""
+    """품목코드 단위 조회 결과를 TTL 캐시에 보관합니다. 오류는 캐시하지 않습니다."""
 
     @functools.wraps(fn)
     def wrapper(*args, **kwargs):
@@ -127,7 +127,7 @@ def _cached(fn):
                 return copy.deepcopy(hit[1])
             if hit:
                 del _cache[key]          # 만료
-        value = fn(*args, **kwargs)      # 실패하면 예외가 그대로 올라가고 캐시도 남지 않는다
+        value = fn(*args, **kwargs)      # 실패하면 예외가 그대로 올라가고 캐시도 남지 않습니다
         with _cache_lock:
             _cache_stat["miss"] += 1
             if len(_cache) >= CACHE_MAX:
@@ -172,7 +172,7 @@ def _get(endpoint, params, _retries=2):
                     raw = resp.read().decode("utf-8")
             break
         except urllib.error.HTTPError as e:
-            # data.go.kr은 일시적으로 500을 반환하는 경우가 있다 → 재시도
+            # data.go.kr은 일시적으로 500을 반환하는 경우가 있습니다 → 재시도
             last_err = e
             if e.code in (500, 502, 503) and attempt < _retries:
                 time.sleep(0.6 * (attempt + 1))
@@ -273,8 +273,8 @@ def taboo_partners_by_ingr_code(ingr_code):
 def own_ingr_codes_by_item_seq(item_seq):
     """
     해당 품목의 주성분 DUR 코드 집합을 반환.
-    병용금기 응답의 INGR_CODE(기준 성분)에서 수집한다. 병용금기 등재가 없으면
-    DUR품목정보 조회로 보완한다.
+    병용금기 응답의 INGR_CODE(기준 성분)에서 수집합니다. 병용금기 등재가 없으면
+    DUR품목정보 조회로 보완합니다.
     """
     codes = {}
     for it in _iter_items(ENDPOINTS["병용금기"], {"itemSeq": str(item_seq)}, max_pages=3):
@@ -303,8 +303,8 @@ def cautions_by_item_seq(item_seq, types=None):
     품목기준코드로 단일 품목 주의 유형을 조회.
     반환: {"노인주의":[...], "임부금기":[...], ...} (각 값은 식약처 원본 항목 리스트)
 
-    유형별 조회는 서로 독립이라 병렬로 보낸다. 결과 순서는 요청한 types 순서를 유지하므로
-    병렬화가 출력에 영향을 주지 않는다. 호출 하나라도 실패하면 예외를 그대로 올린다.
+    유형별 조회는 서로 독립이라 병렬로 보냅니다. 결과 순서는 요청한 types 순서를 유지하므로
+    병렬화가 출력에 영향을 주지 않습니다. 호출 하나라도 실패하면 예외를 그대로 올립니다.
     """
     types = list(types or CAUTION_TYPES)
     result = {}
@@ -332,7 +332,7 @@ def check_combination(items):
     반환: [{"a","b","reason"}] — a, b는 라벨, reason은 식약처 금기 사유.
 
     각 품목의 주성분 코드 집합과 병용금기 파트너 집합을 구해, 한쪽의 파트너에
-    다른 쪽의 주성분이 들어 있으면 병용금기로 본다.
+    다른 쪽의 주성분이 들어 있으면 병용금기로 봅니다.
     """
     labels = list(items.keys())
     own = {}

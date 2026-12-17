@@ -2,7 +2,7 @@
 필체크(PillCheck) — 약물-약물 상호작용 검사 엔진
 ================================================
 
-여러 약을 함께 복용할 때의 위험을 4개 축으로 분석한다.
+여러 약을 함께 복용할 때의 위험을 4개 축으로 분석합니다.
 
   [축 1] 병용금기/주의  : 두 약을 함께 쓰면 안 되는/조심할 조합
   [축 2] 효능군 중복    : 같은 계열/성분이 겹쳐 과용량이 되는 위험
@@ -11,18 +11,18 @@
   [축 4] 노인/연령 주의 : 특정 연령대에 주의가 필요한 약
 
 판정 원칙 (중요):
-  - 기본 판정은 이 저장소의 규칙 데이터(data/drug_drug_interactions_demo.json)로 한다.
-  - check(..., use_dur=True)를 주면 식약처 DUR 공식 데이터(dur_client)로 보강한다(네트워크 필요):
+  - 기본 판정은 이 저장소의 규칙 데이터(data/drug_drug_interactions_demo.json)로 합니다.
+  - check(..., use_dur=True)를 주면 식약처 DUR 공식 데이터(dur_client)로 보강합니다(네트워크 필요):
     허가정보 API로 약→품목기준코드를 구한 뒤 DUR 병용금기·노인주의·임부금기를 실시간 조회해
-    결과의 result["dur"]에 담고, 출처를 '식약처 DUR'로 표시한다. 키/네트워크가 없으면
-    available=False로만 두고 로컬 판정은 그대로 유지한다(기본값 use_dur=False).
-  - DUR 병용금기는 '절대 금기'만 등재하므로 로컬 규칙을 대체하지 않고 보강만 한다.
-  - 약 이름은 정확히 일치할 때만 해석한다. 못 찾은 약이 있으면 '낮음'이 아니라 '판단 불가'로 답한다.
-  - 이 엔진은 스스로 의학적 판단을 만들지 않는다. 시너지·처방은 다루지 않는다.
+    결과의 result["dur"]에 담고, 출처를 '식약처 DUR'로 표시합니다. 키/네트워크가 없으면
+    available=False로만 두고 로컬 판정은 그대로 유지합니다(기본값 use_dur=False).
+  - DUR 병용금기는 '절대 금기'만 등재하므로 로컬 규칙을 대체하지 않고 보강만 합니다.
+  - 약 이름은 정확히 일치할 때만 해석합니다. 못 찾은 약이 있으면 '낮음'이 아니라 '판단 불가'로 답합니다.
+  - 이 엔진은 스스로 의학적 판단을 만들지 않습니다. 시너지·처방은 다루지 않습니다.
 
-* 의료기기가 아니며 진단·처방을 하지 않는다.
-* DB 미등재가 안전을 의미하지 않는다.
-* 최종 판단은 반드시 의사·약사가 한다.
+* 의료기기가 아니며 진단·처방을 하지 않습니다.
+* DB 미등재가 안전을 의미하지 않습니다.
+* 최종 판단은 반드시 의사·약사가 합니다.
 """
 
 import json
@@ -125,13 +125,13 @@ def _ingredient_names(drug):
 
 # ── 이름 해석 ────────────────────────────────────────────────────────
 #
-# 약 이름은 '정확히 일치'할 때만 인정한다.
+# 약 이름은 '정확히 일치'할 때만 인정합니다.
 # 이전에는 입력이 사전 문자열의 일부이기만 하면 매칭했는데(q in haystack),
-# 빈 문자열이나 "제" 같은 한 글자가 와파린으로, "진통제"가 소염진통제로 해석되는 오류가 있었다.
+# 빈 문자열이나 "제" 같은 한 글자가 와파린으로, "진통제"가 소염진통제로 해석되는 오류가 있었습니다.
 # 약 안전 안내에서 엉뚱한 약으로 해석하는 것은 "모른다"고 답하는 것보다 위험하므로,
-# 일치하지 않으면 해석하지 않는다(unresolved).
+# 일치하지 않으면 해석하지 않습니다(unresolved).
 
-# 제형 접미사: "리피토정" → "리피토"처럼 접미사를 뗀 이름으로 한 번 더 찾는다.
+# 제형 접미사: "리피토정" → "리피토"처럼 접미사를 뗀 이름으로 한 번 더 찾습니다.
 _FORM_SUFFIXES = ("필름코팅정", "연질캡슐", "서방정", "현탁액", "내복액", "캡슐", "시럽", "정", "액")
 
 
@@ -148,11 +148,11 @@ def _strip_form(q):
 
 
 def _dict_tokens(d):
-    """약물사전 한 항목에서 '이 이름이면 이 약'이라고 볼 수 있는 이름 조각을 뽑는다."""
+    """약물사전 한 항목에서 '이 이름이면 이 약'이라고 볼 수 있는 이름 조각을 뽑습니다."""
     raw = []
-    # 계열 이름이 "분류-세부" 꼴이면 세부 쪽만 이름으로 인정한다.
-    # 앞쪽 분류어("위장약", "혈압약", "수면제")는 여러 약을 가리키는 일상어라서 엔진이 임의로 고르지 않는다.
-    # (일상어는 채팅 쪽의 일상어 매핑이 '대략 확인'이라는 안내와 함께 처리한다.)
+    # 계열 이름이 "분류-세부" 꼴이면 세부 쪽만 이름으로 인정합니다.
+    # 앞쪽 분류어("위장약", "혈압약", "수면제")는 여러 약을 가리키는 일상어라서 엔진이 임의로 고르지 않습니다.
+    # (일상어는 채팅 쪽의 일상어 매핑이 '대략 확인'이라는 안내와 함께 처리합니다.)
     group = d.get("약물군", "")
     detail = group.split("-", 1)[1] if "-" in group else group
     raw += re.split(r"[/()·]", detail)
@@ -162,7 +162,7 @@ def _dict_tokens(d):
     tokens = set()
     for t in raw:
         t = _norm(t)
-        # 설명 문구("처방 확인 필요", "MAOI 계열", "… 등 복합")는 이름이 아니다
+        # 설명 문구("처방 확인 필요", "MAOI 계열", "… 등 복합")는 이름이 아닙니다
         if len(t) < 2 or any(x in t for x in ("처방", "계열", "복합", "등")):
             continue
         tokens.add(t)
@@ -183,7 +183,7 @@ def _build_dict_index():
 _DICT_BY_ID = {d["drug_id"]: d for d in DRUG_DICT}
 _DICT_INDEX = _build_dict_index()
 
-# 제품의 효능군(class_hint) → 약물사전 ID. 사전의 therapeutic_class와 이름이 다른 것만 따로 적는다.
+# 제품의 효능군(class_hint) → 약물사전 ID. 사전의 therapeutic_class와 이름이 다른 것만 따로 적습니다.
 _CLASS_TO_RX = {d.get("therapeutic_class"): d["drug_id"] for d in DRUG_DICT if d.get("therapeutic_class")}
 _CLASS_TO_RX.update({
     "ANTIHYPERTENSIVE_ARB": "RX003",
@@ -205,10 +205,10 @@ _INGREDIENT_TO_RX[_norm("아세틸살리실산")] = "RX012"      # 아스피린�
 
 
 def _product_rule_ids(p):
-    """제품이 어떤 약물사전 항목(들)에 해당하는지. 상호작용 규칙은 이 ID로 찾는다.
+    """제품이 어떤 약물사전 항목(들)에 해당하는지. 상호작용 규칙은 이 ID로 찾습니다.
 
     이전에는 제품에 'PROD:제품명'이라는 ID만 붙여서, 제품명으로 입력한 약은
-    병용금기·주의 규칙이 하나도 걸리지 않았다(와파린 + 타이레놀정 → '낮음').
+    병용금기·주의 규칙이 하나도 걸리지 않았습니다(와파린 + 타이레놀정 → '낮음').
     """
     ids = []
     cls = _CLASS_TO_RX.get(p.get("class_hint", ""))
@@ -239,7 +239,7 @@ def _from_product(p):
 def _resolve_exact(q):
     if q in _DICT_BY_ID:                         # 약물사전 ID 직접 입력
         return _DICT_BY_ID[q]
-    if _PRODUCT_RESOLVER:                        # 제품명이 계열명보다 구체적이므로 먼저 본다
+    if _PRODUCT_RESOLVER:                        # 제품명이 계열명보다 구체적이므로 먼저 봅니다
         p = product_resolver.resolve_product(q)
         if p:
             return _from_product(p)
@@ -250,7 +250,7 @@ def resolve_drug(query):
     """
     약 이름/제품명/ID → 표준 약물 dict. 못 찾으면 None.
     순서: (1) 약물사전 ID (2) 제품명 (3) 약물사전의 성분명·별칭·계열명 (4) 제형 접미사를 떼고 다시
-    모든 단계가 정확 일치이며, 두 글자 미만 입력은 해석하지 않는다.
+    모든 단계가 정확 일치이며, 두 글자 미만 입력은 해석하지 않습니다.
     """
     q = str(query or "").strip()
     if len(_norm(q)) < 2:
@@ -271,8 +271,8 @@ def rule_ids_of(drug):
 # ── 축 1: 병용금기/주의 ──────────────────────────────────────────────
 
 def _axis_pairwise(drugs):
-    """자체 구축 규칙 기반 병용금기/주의. 약 쌍마다 검사한다.
-    복합제는 여러 약물사전 ID를 가지므로(게보린 = 아세트아미노펜 + 카페인), ID 집합끼리 비교한다."""
+    """자체 구축 규칙 기반 병용금기/주의. 약 쌍마다 검사합니다.
+    복합제는 여러 약물사전 ID를 가지므로(게보린 = 아세트아미노펜 + 카페인), ID 집합끼리 비교합니다."""
     found, seen = [], set()
     for x, y in combinations(drugs, 2):
         ids_x, ids_y = set(rule_ids_of(x)), set(rule_ids_of(y))
@@ -317,8 +317,8 @@ def _axis_duplicate(drugs):
 def _axis_polypharmacy(drugs, n_unresolved=0):
     """
     약 개수에 따른 상호작용 쌍 수와 다제약물 위험 수준을 계산.
-    쌍의 수 = nC2. 약이 늘수록 상호작용 가능성이 급증함을 보여준다.
-    사전에서 찾지 못한 약도 '복용 중인 약'이므로 개수에 포함한다.
+    쌍의 수 = nC2. 약이 늘수록 상호작용 가능성이 급증함을 보여줍니다.
+    사전에서 찾지 못한 약도 '복용 중인 약'이므로 개수에 포함합니다.
     """
     n = len(drugs) + n_unresolved
     pairs = n * (n - 1) // 2
@@ -338,7 +338,7 @@ def _axis_polypharmacy(drugs, n_unresolved=0):
 def _axis_elderly(drugs, age=None):
     """
     노인주의 약물 표시. 실제 판정은 DUR '노인주의' 항목이 담당.
-    데모에서는 성분 태그로 대략의 주의 신호만 준다.
+    데모에서는 성분 태그로 대략의 주의 신호만 줍니다.
     age가 주어지고 65+ 이면 노인주의를 강조.
     """
     ELDERLY_CAUTION_CLASSES = {
@@ -367,8 +367,8 @@ def _axis_elderly(drugs, age=None):
 def _overall_risk(axis1, axis2, axis3, axis4, unresolved=()):
     """
     확인하지 못한 약이 있으면: 위험·주의가 발견된 경우에는 그 레벨을 유지하되 이유에 덧붙이고,
-    아무것도 발견되지 않은 경우에는 '낮음'이 아니라 '판단 불가'로 답한다.
-    (모르는 약을 검사하지 못한 것과, 검사해서 문제가 없는 것은 다르다.)
+    아무것도 발견되지 않은 경우에는 '낮음'이 아니라 '판단 불가'로 답합니다.
+    (모르는 약을 검사하지 못한 것과, 검사해서 문제가 없는 것은 다릅니다.)
     """
     risk = _overall_risk_known(axis1, axis2, axis3)
     if axis3["count"] < 2:
@@ -386,8 +386,8 @@ def _overall_risk(axis1, axis2, axis3, axis4, unresolved=()):
 
 def _overall_risk_known(axis1, axis2, axis3):
     """
-    종합 위험도 레벨을 '규칙 기반'으로 결정하고, 그 레벨이 나온 이유를 함께 반환한다.
-    점수(숫자)를 쓰지 않는다. 대신 어떤 발견이 레벨을 결정했는지 명시한다.
+    종합 위험도 레벨을 '규칙 기반'으로 결정하고, 그 레벨이 나온 이유를 함께 반환합니다.
+    점수(숫자)를 쓰지 않습니다. 대신 어떤 발견이 레벨을 결정했는지 명시합니다.
 
     레벨 규칙 (위에서부터 먼저 걸리는 것으로 결정):
       높음(HIGH)   : 병용금기/주의 중 '위험(HIGH)'이 1건 이상, 또는
@@ -429,7 +429,7 @@ def _overall_risk_known(axis1, axis2, axis3):
 
 
 def _english_ingredient(drug):
-    """약물사전 항목의 '대표 성분(영문)'에서 영문 성분명을 뽑는다. 예: '와파린(Warfarin)' → 'Warfarin'.
+    """약물사전 항목의 '대표 성분(영문)'에서 영문 성분명을 뽑습니다. 예: '와파린(Warfarin)' → 'Warfarin'.
     허가정보 API의 item_ingr_name(영문)로 쓰려는 것. 없으면 None."""
     raw = drug.get("대표 성분(영문)", "")
     m = re.findall(r"\(([A-Za-z][A-Za-z0-9 .\-]+)\)", raw)
@@ -438,12 +438,12 @@ def _english_ingredient(drug):
 
 def augment_with_dur(result, with_cautions=True):
     """
-    check() 결과에 식약처 DUR 공식 데이터를 보강한다(네트워크 필요).
+    check() 결과에 식약처 DUR 공식 데이터를 보강합니다(네트워크 필요).
     - result["dur"]: {"available", "combination_taboo":[...], "profiles":[...], "unresolved":[...]}
       · combination_taboo 는 DUR이 '절대 병용금기'로 등재한 쌍(출처='식약처 DUR').
       · profiles[].cautions 에 노인주의·임부금기 등 품목 단위 주의.
-    - 로컬 규칙 판정(axis1~4)은 그대로 두고 DUR을 별도로 덧붙인다(대체하지 않음).
-    키가 없거나 조회 실패 시 available=False로만 표시하고 로컬 결과는 유지한다.
+    - 로컬 규칙 판정(axis1~4)은 그대로 두고 DUR을 별도로 덧붙입니다(대체하지 않음).
+    키가 없거나 조회 실패 시 available=False로만 표시하고 로컬 결과는 유지합니다.
     """
     if not (_DUR_CHECK and _DUR_AVAILABLE and getattr(dur_api, "SERVICE_KEY", "")):
         result["dur"] = {"available": False,
@@ -472,17 +472,17 @@ def check(drug_queries, age=None, use_dur=False):
     for q in drug_queries:
         q = str(q or "").strip()
         if not q:
-            continue                                  # 빈 입력은 약이 아니다
+            continue                                  # 빈 입력은 약이 아닙니다
         d = resolve_drug(q)
         if d is None:
             if q not in unresolved:
                 unresolved.append(q)
-        elif d["drug_id"] not in seen:                # 같은 약을 두 번 적어도 한 번만 센다
+        elif d["drug_id"] not in seen:                # 같은 약을 두 번 적어도 한 번만 셉니다
             seen.add(d["drug_id"])                    # (타이레놀 + 타이레놀정 → 1개)
             resolved.append((q, d))
 
-    # 제품명과 그 제품의 성분명을 함께 적은 경우("타이레놀, 아세트아미노펜")는 같은 약으로 본다.
-    # 단일 성분 제품일 때만 해당한다. 서로 다른 제품 두 개(타이레놀 + 써스펜)는 그대로 중복으로 잡힌다.
+    # 제품명과 그 제품의 성분명을 함께 적은 경우("타이레놀, 아세트아미노펜")는 같은 약으로 봅니다.
+    # 단일 성분 제품일 때만 해당합니다. 서로 다른 제품 두 개(타이레놀 + 써스펜)는 그대로 중복으로 잡힙니다.
     single = {d["rule_ids"][0] for _, d in resolved
               if d.get("_from_product") and len(d.get("rule_ids", [])) == 1}
     resolved = [(q, d) for q, d in resolved
@@ -496,7 +496,7 @@ def check(drug_queries, age=None, use_dur=False):
     a4 = _axis_elderly(drugs, age)
 
     result = {
-        # 로컬 규칙 판정이 기본. use_dur=True면 아래에서 식약처 DUR 공식 데이터로 보강한다.
+        # 로컬 규칙 판정이 기본. use_dur=True면 아래에서 식약처 DUR 공식 데이터로 보강합니다.
         "mode": "LOCAL_RULES",
         "age": age,
         "resolved": resolved,

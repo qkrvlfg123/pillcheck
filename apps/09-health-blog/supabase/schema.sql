@@ -70,7 +70,7 @@ create policy "본인 좋아요만 취소할 수 있다"
   using (auth.uid() = user_id);
 
 -- ── 6. 좋아요 수 자동 갱신 (트리거) ───────────────────────
--- likes에 행이 추가/삭제되면 posts.likes_count를 자동으로 맞춘다.
+-- likes에 행이 추가/삭제되면 posts.likes_count를 자동으로 맞춥니다.
 create or replace function public.update_likes_count()
 returns trigger
 language plpgsql
@@ -101,8 +101,8 @@ create trigger likes_count_trigger
 -- ============================================================
 
 -- 작성자 이메일 가리기
--- posts 는 누구나 읽을 수 있으므로 author_email 에 주소 전체를 두지 않는다.
--- 앱은 앞 두 글자만 남긴 값을 저장한다(lib/maskEmail.ts). 이전에 저장된 행은 아래 문장으로 한 번 바꾼다.
+-- posts 는 누구나 읽을 수 있으므로 author_email 에 주소 전체를 두지 않습니다.
+-- 앱은 앞 두 글자만 남긴 값을 저장합니다(lib/maskEmail.ts). 이전에 저장된 행은 아래 문장으로 한 번 바꿉니다.
 update public.posts
    set author_email = left(split_part(author_email, '@', 1), 2) || '***'
  where author_email like '%@%';

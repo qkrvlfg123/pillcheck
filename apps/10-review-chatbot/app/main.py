@@ -6,7 +6,7 @@
   1) 약물 상담  — 우리 4축 엔진 (키 불필요, 항상 작동)
   2) 쇼핑 리뷰  — RAG (Gemini·Pinecone 키 있을 때)
 
-메시지를 보고 자동으로 라우팅한다. 약 이야기면 약물 상담, 아니면 리뷰 RAG.
+메시지를 보고 자동으로 라우팅합니다. 약 이야기면 약물 상담, 아니면 리뷰 RAG.
 
 실행: uvicorn app.main:app --reload
 문서: http://localhost:8000/docs
@@ -82,7 +82,7 @@ def chat(req: ChatRequest):
 
 
 def _dur_module():
-    """DUR 클라이언트 모듈을 돌려준다. 없으면 None(키·네트워크 없이도 앱은 뜬다)."""
+    """DUR 클라이언트 모듈을 돌려줍니다. 없으면 None(키·네트워크 없이도 앱은 뜹니다)."""
     import sys
     sys.path.append(os.path.join(HERE, "..", "shared", "dur_client"))
     sys.path.append(os.path.join(HERE, "..", "shared", "engine"))
@@ -101,8 +101,8 @@ def _dur_key_present():
 @app.get("/dur-status")
 def dur_status():
     """
-    식약처 DUR 보강을 쓸 수 있는지(서버에 키가 있는지)만 알려준다. 키 값은 노출하지 않는다.
-    조회 캐시 현황도 함께 준다 — 반복 조회가 실제로 캐시에서 나가는지 확인하기 위한 수치다.
+    식약처 DUR 보강을 쓸 수 있는지(서버에 키가 있는지)만 알려줍니다. 키 값은 노출하지 않습니다.
+    조회 캐시 현황도 함께 줍니다. 반복 조회가 실제로 캐시에서 나가는지 확인하기 위한 수치입니다.
     """
     mod = _dur_module()
     info = {"dur_available": bool(getattr(mod, "SERVICE_KEY", "")) if mod else False}
@@ -118,13 +118,13 @@ def dur_status():
 @app.post("/drug-check")
 def drug_check(req: DrugCheckRequest):
     """
-    약 목록을 받아 상호작용을 검사한다(약 이름 배열).
+    약 목록을 받아 상호작용을 검사합니다(약 이름 배열).
 
-    use_dur=True면 식약처 DUR 공식 데이터로 보강한다. 이때 서비스키는 **서버 환경변수
-    (DUR_SERVICE_KEY)**로만 쓰이며 응답에 노출되지 않는다(프록시). 키가 없거나 조회에
-    실패하면 dur.available=False로만 표시하고 로컬 규칙 결과는 그대로 돌려준다.
-    DUR 조회는 외부 API 호출이라 첫 조회가 수 초 걸린다. 품목코드 단위 결과는 dur_api 의
-    TTL 캐시에 남으므로 같은 약을 다시 물으면 외부 호출 없이 응답한다.
+    use_dur=True면 식약처 DUR 공식 데이터로 보강합니다. 이때 서비스키는 **서버 환경변수
+    (DUR_SERVICE_KEY)**로만 쓰이며 응답에 노출되지 않습니다(프록시). 키가 없거나 조회에
+    실패하면 dur.available=False로만 표시하고 로컬 규칙 결과는 그대로 돌려줍니다.
+    DUR 조회는 외부 API 호출이라 첫 조회가 수 초 걸립니다. 품목코드 단위 결과는 dur_api 의
+    TTL 캐시에 남으므로 같은 약을 다시 물으면 외부 호출 없이 응답합니다.
     """
     import sys
     sys.path.append(os.path.join(HERE, "..", "shared", "engine"))
@@ -141,7 +141,7 @@ def drug_check(req: DrugCheckRequest):
     }
     dur = result.get("dur")
     if dur is not None:
-        # 프런트가 직접 렌더링할 수 있도록 구조화된 DUR 결과도 함께 준다(키는 포함 안 됨).
+        # 프런트가 직접 렌더링할 수 있도록 구조화된 DUR 결과도 함께 줍니다(키는 포함 안 됨).
         resp["dur"] = {
             "available": dur.get("available", False),
             "reason": dur.get("reason"),

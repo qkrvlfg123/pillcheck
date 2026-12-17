@@ -4,7 +4,7 @@
 실행:  python tests/test_engine.py      (추가 설치 없이 실행)
        pytest tests/                    (pytest가 있으면)
 
-실제로 발생했던 오류가 다시 생기지 않는지 검사한다.
+실제로 발생했던 오류가 다시 생기지 않는지 검사합니다.
 """
 import filecmp
 import os
@@ -37,19 +37,19 @@ def level(names, **kw):
 # ---------------------------------------------------------------- 이름 해석
 
 def test_partial_strings_do_not_resolve():
-    """이전 버그: 부분 문자열 일치라서 빈 문자열·'제'가 와파린으로, '진통제'가 소염진통제로 해석됐다."""
+    """이전 버그: 부분 문자열 일치라서 빈 문자열·'제'가 와파린으로, '진통제'가 소염진통제로 해석됐습니다."""
     for q in ["", " ", "제", "약", "정", "피린", "처방", "진통제", "두통약", "위장약"]:
         assert rid(q) is None, q
 
 
 def test_ambiguous_class_words_do_not_resolve():
-    """둘 이상의 약물군에 걸리는 말은 엔진이 임의로 고르지 않는다."""
+    """둘 이상의 약물군에 걸리는 말은 엔진이 임의로 고르지 않습니다."""
     for q in ["혈압약", "항우울제", "항생제", "수면제", "위장약"]:
         assert rid(q) is None, q
 
 
 def test_brand_family_does_not_resolve_to_one_member():
-    """이전 버그: '이지엔6'(5종 중 불명)가 아세트아미노펜 제품으로, '타이레놀콜드'가 일반 타이레놀로 해석됐다."""
+    """이전 버그: '이지엔6'(5종 중 불명)가 아세트아미노펜 제품으로, '타이레놀콜드'가 일반 타이레놀로 해석됐습니다."""
     assert rid("이지엔6") is None
     assert rid("타이레놀콜드") is None
     assert rid("이지엔6에이스") == "PROD:이지엔6에이스"
@@ -66,7 +66,7 @@ def test_exact_names_and_forms_resolve():
 # ---------------------------------------------------------------- 병용금기·주의
 
 def test_product_names_trigger_pair_rules():
-    """이전 버그: 제품명으로 입력한 약은 'PROD:' ID만 가져서 규칙이 하나도 걸리지 않았다."""
+    """이전 버그: 제품명으로 입력한 약은 'PROD:' ID만 가져서 규칙이 하나도 걸리지 않았습니다."""
     assert rules(["와파린", "타이레놀"]) == rules(["와파린", "타이레놀정"]) == {"DDI002"}
     assert rules(["와파린", "리피토정"]) == {"DDI012"}
     assert rules(["디오반", "부루펜"]) == rules(["디오반", "탁센"]) == {"DDI003"}
@@ -76,13 +76,13 @@ def test_product_names_trigger_pair_rules():
 
 
 def test_combination_product_uses_each_ingredient():
-    """복합제는 성분별로 규칙을 찾는다: 게보린(아세트아미노펜 + 카페인) + 스틸녹스 → 카페인–수면제 규칙."""
+    """복합제는 성분별로 규칙을 찾습니다: 게보린(아세트아미노펜 + 카페인) + 스틸녹스 → 카페인–수면제 규칙."""
     assert "DDI016" in rules(["게보린", "스틸녹스"])
     assert "DDI002" in rules(["와파린", "판피린"])       # 종합감기약의 아세트아미노펜
 
 
 def test_statin_rule_fires_on_macrolide_not_quinolone():
-    """이전 버그: 근거가 마크로라이드인 규칙(DDI004)이 테트라사이클린·퀴놀론 계열에 연결돼 있었다."""
+    """이전 버그: 근거가 마크로라이드인 규칙(DDI004)이 테트라사이클린·퀴놀론 계열에 연결돼 있었습니다."""
     assert "DDI004" in rules(["리피토", "클래리스로마이신"])
     assert "DDI004" in rules(["리피토", "에리트로마이신"])
     assert "DDI004" not in rules(["리피토", "크라비트"])       # 레보플록사신(퀴놀론)
@@ -93,7 +93,7 @@ def test_statin_rule_fires_on_macrolide_not_quinolone():
 # ---------------------------------------------------------------- 중복·개수
 
 def test_same_drug_listed_twice_counts_once():
-    """이전 버그: 같은 약의 다른 표기가 따로 세어져 '아세트아미노펜 중복'이 나왔다."""
+    """이전 버그: 같은 약의 다른 표기가 따로 세어져 '아세트아미노펜 중복'이 나왔습니다."""
     r = check(["타이레놀", "타이레놀정"])
     assert r["axis3_polypharmacy"]["count"] == 1 and not r["axis2_duplicates"]
     r = check(["타이레놀", "아세트아미노펜"])          # 제품명과 그 성분명
@@ -110,12 +110,12 @@ def test_real_duplicates_are_still_flagged():
 # ---------------------------------------------------------------- 모르는 약
 
 def test_unknown_drugs_are_not_reported_as_low_risk():
-    """이전 버그: 모르는 약 두 개를 넣으면 '낮음'이 나왔다."""
+    """이전 버그: 모르는 약 두 개를 넣으면 '낮음'이 나왔습니다."""
     r = check(["듣보약", "모르는약"])
     assert r["overall_risk"]["code"] == "UNKNOWN" and r["overall_risk"]["level"] == "판단 불가"
-    assert r["axis3_polypharmacy"]["count"] == 2          # 모르는 약도 복용 중인 약으로 센다
+    assert r["axis3_polypharmacy"]["count"] == 2          # 모르는 약도 복용 중인 약으로 셉니다
     assert level(["", ""]) == "판단 불가"                  # 빈 입력
-    assert level(["타이레놀"]) == "판단 불가"              # 약 하나로는 상호작용을 말할 수 없다
+    assert level(["타이레놀"]) == "판단 불가"              # 약 하나로는 상호작용을 말할 수 없습니다
 
 
 def test_known_findings_survive_unknown_drug():
@@ -132,7 +132,7 @@ def test_polypharmacy_levels_follow_drug_count():
     """다제약물 등급 경계: 3가지 LOW, 4가지 MEDIUM, 5가지 HIGH.
 
     역방향 시험(tests/selftest_mutations.py M06)에서 기준을 5가지에서 4가지로 내려도
-    깨지는 테스트가 없다는 것이 드러나 추가했다. 4가지 조합을 아무도 검사하지 않았다.
+    깨지는 테스트가 없다는 것이 드러나 추가했습니다. 4가지 조합을 아무도 검사하지 않았습니다.
     """
     names = ["가나약", "다라약", "마바약", "사아약", "자차약"]
     for n, want_level, want_pairs in ((2, "NONE", 1), (3, "LOW", 3), (4, "MEDIUM", 6), (5, "HIGH", 10)):
@@ -143,7 +143,7 @@ def test_polypharmacy_levels_follow_drug_count():
 # ---------------------------------------------------------------- 근거 표시·노인주의
 
 def test_report_never_claims_official_dur_data():
-    """이전 버그: DUR API를 호출하지 않는데 키만 있으면 '식약처 DUR 공식 데이터 기준'이라고 표시했다."""
+    """이전 버그: DUR API를 호출하지 않는데 키만 있으면 '식약처 DUR 공식 데이터 기준'이라고 표시했습니다."""
     os.environ["DUR_SERVICE_KEY"] = "dummy"
     try:
         r = check(["와파린", "부루펜"])
@@ -164,7 +164,7 @@ def test_elderly_section_is_conditional_when_age_unknown():
 # ---------------------------------------------------------------- 채팅 추출
 
 def test_chat_does_not_count_one_drug_many_times():
-    """이전 버그: '타이레놀8시간이알서방정' 하나가 2~4개의 약으로 추출됐다."""
+    """이전 버그: '타이레놀8시간이알서방정' 하나가 2~4개의 약으로 추출됐습니다."""
     assert advisor.extract_drug_names("타이레놀8시간이알서방정 하나") == ["타이레놀8시간이알서방정"]
     assert advisor.extract_drug_names("아스피린프로텍트") == ["아스피린프로텍트"]
     assert sorted(advisor.extract_drug_names("넥시움정 리피토정")) == ["넥시움정", "리피토정"]
@@ -172,14 +172,14 @@ def test_chat_does_not_count_one_drug_many_times():
 
 
 def test_chat_does_not_read_conditions_as_drugs():
-    """이전 버그: '혈압이 높은데'를 혈압약 복용으로, '당뇨가 있는데'를 당뇨약 복용으로 읽었다."""
+    """이전 버그: '혈압이 높은데'를 혈압약 복용으로, '당뇨가 있는데'를 당뇨약 복용으로 읽었습니다."""
     assert advisor.extract_drug_names("혈압이 높은데 타이레놀 먹어도 되나") == ["타이레놀"]
     assert len(advisor.extract_drug_names("당뇨가 있는데 감기약 먹어도 돼?")) == 1
     assert len(advisor.extract_drug_names("혈압약이랑 타이레놀 같이 먹어도 돼?")) == 2
 
 
 def test_chat_routing_keywords():
-    """이전 버그: '약', '같이'가 들어가면 무조건 약물 상담으로 보냈다."""
+    """이전 버그: '약', '같이'가 들어가면 무조건 약물 상담으로 보냈습니다."""
     assert not advisor.is_drug_question("예약 변경하고 싶어요")
     assert not advisor.is_drug_question("같이 쓰기 좋은 청소기 추천")
     assert advisor.is_drug_question("타이레놀이랑 부루펜 같이 먹어도 돼?")
@@ -189,7 +189,7 @@ def test_chat_routing_keywords():
 # ---------------------------------------------------------------- 배포 번들
 
 def test_deploy_bundles_match_source():
-    """apps/* 안의 엔진·데이터 복사본은 배포용 번들이다. 원본과 내용이 같아야 한다."""
+    """apps/* 안의 엔진·데이터 복사본은 배포용 번들입니다. 원본과 내용이 같아야 합니다."""
     shared = os.path.join(ROOT, "packages", "shared")
     bundles = [os.path.join(ROOT, "apps", "10-review-chatbot", "shared"),
                os.path.join(ROOT, "apps", "voice-assistant", "api", "_bundle", "shared")]
@@ -220,15 +220,15 @@ def test_dur_is_opt_in_and_default_is_local():
 
 
 def test_dur_augment_is_offline_safe_without_key():
-    """DUR 키가 없으면 네트워크 호출 없이 available=False로만 표시하고 로컬 결과는 유지한다."""
+    """DUR 키가 없으면 네트워크 호출 없이 available=False로만 표시하고 로컬 결과는 유지합니다."""
     saved = getattr(engine.dur_api, "SERVICE_KEY", "")
     try:
         engine.dur_api.SERVICE_KEY = ""          # 키 없는 상황을 강제(네트워크 호출 안 함)
         r = engine.check(["타이레놀", "게보린"], use_dur=True)
         assert r["dur"]["available"] is False
-        # 로컬 판정은 그대로 살아 있어야 한다
+        # 로컬 판정은 그대로 살아 있어야 합니다
         assert "overall_risk" in r and "axis1_interactions" in r
-        # 보고서가 깨지지 않고, 거짓으로 공식 데이터를 조회했다고 하지 않는다
+        # 보고서가 깨지지 않고, 거짓으로 공식 데이터를 조회했다고 하지 않습니다
         rep = engine.format_report(r)
         assert "식약처 DUR 공식 데이터 실시간 조회" not in rep
     finally:
@@ -236,7 +236,7 @@ def test_dur_augment_is_offline_safe_without_key():
 
 
 def test_dur_lookup_cache_serves_repeats_without_refetching():
-    """같은 품목코드를 다시 조회하면 API를 다시 부르지 않는다(응답 지연 대책)."""
+    """같은 품목코드를 다시 조회하면 API를 다시 부르지 않습니다(응답 지연 대책)."""
     api = engine.dur_api
     calls = {"n": 0}
     rows = [{"MIXTURE_INGR_CODE": "D099991", "MIXTURE_INGR_KOR_NAME": "시험상대성분",
@@ -253,9 +253,9 @@ def test_dur_lookup_cache_serves_repeats_without_refetching():
         api._iter_items = fake_iter
         first = api.taboo_partners_by_item_seq("999999999")
         second = api.taboo_partners_by_item_seq("999999999")
-        assert calls["n"] == 1, calls          # 두 번째는 캐시에서 나온다
+        assert calls["n"] == 1, calls          # 두 번째는 캐시에서 나옵니다
         assert first == second
-        # 캐시가 돌려준 값을 호출자가 바꿔도 캐시 내용은 오염되지 않는다
+        # 캐시가 돌려준 값을 호출자가 바꿔도 캐시 내용은 오염되지 않습니다
         first[0]["reason"] = "바뀐 값"
         assert api.taboo_partners_by_item_seq("999999999")[0]["reason"] == "시험용 사유"
         assert api.cache_stats()["hit"] >= 2
@@ -265,7 +265,7 @@ def test_dur_lookup_cache_serves_repeats_without_refetching():
 
 
 def test_dur_cautions_keep_requested_type_order():
-    """주의 유형 조회를 병렬로 보내도 결과 순서는 요청한 유형 순서를 따른다."""
+    """주의 유형 조회를 병렬로 보내도 결과 순서는 요청한 유형 순서를 따릅니다."""
     api = engine.dur_api
     saved = api._iter_items
     try:
@@ -285,7 +285,7 @@ def test_dur_cautions_keep_requested_type_order():
 
 
 def test_dur_cache_is_bounded():
-    """캐시는 상한을 넘기지 않는다(장시간 떠 있는 서버에서 메모리가 늘지 않게)."""
+    """캐시는 상한을 넘기지 않습니다(장시간 떠 있는 서버에서 메모리가 늘지 않게)."""
     api = engine.dur_api
     saved = api._iter_items
     try:
@@ -300,13 +300,13 @@ def test_dur_cache_is_bounded():
 
 
 def test_dur_taboo_is_detected_in_both_directions():
-    """병용금기는 두 약 중 어느 쪽 품목에 등재돼 있어도 잡아야 한다.
+    """병용금기는 두 약 중 어느 쪽 품목에 등재돼 있어도 잡아야 합니다.
 
     역방향 시험(tests/selftest_mutations.py M03)에서 역방향 검사를 없애도 깨지는 테스트가
-    없다는 것이 드러나 추가했다. 녹음본의 대표 조합은 양쪽 모두 등재돼 있어 한 방향만
-    검사해도 판정이 같았다. 여기서는 한쪽에만 등재된 상황을 가짜 프로필로 만든다.
+    없다는 것이 드러나 추가했습니다. 녹음본의 대표 조합은 양쪽 모두 등재돼 있어 한 방향만
+    검사해도 판정이 같았습니다. 여기서는 한쪽에만 등재된 상황을 가짜 프로필로 만듭니다.
     """
-    import dur_check                     # 엔진이 sys.path 에 dur_client 를 넣어 둔다
+    import dur_check                     # 엔진이 sys.path 에 dur_client 를 넣어 둡니다
 
     base = {
         "갑약": {"own_codes": {"CODE_A"}, "taboo_partners": {}},
@@ -332,10 +332,10 @@ def test_dur_taboo_is_detected_in_both_directions():
 
 
 def test_dur_equivalence_against_recorded_fixture():
-    """녹음본이 있으면 DUR 판정이 기대 서명과 같은지 네트워크 없이 대조한다.
+    """녹음본이 있으면 DUR 판정이 기대 서명과 같은지 네트워크 없이 대조합니다.
 
-    캐시·병렬 조회처럼 조회 경로를 바꾸는 수정이 판정을 흔들면 여기서 잡힌다.
-    녹음본이 없으면 건너뛴다 — 만드는 법은 `python tests/dur_replay.py record`
+    캐시·병렬 조회처럼 조회 경로를 바꾸는 수정이 판정을 흔들면 여기서 잡힙니다.
+    녹음본이 없으면 건너뜁니다. 만드는 법은 `python tests/dur_replay.py record`
     (DUR_SERVICE_KEY 필요). 자세한 내용은 tests/dur_replay.py 머리말 참고.
     """
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))

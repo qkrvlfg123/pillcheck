@@ -2,13 +2,13 @@
 RAG 엔진 — 쇼핑 리뷰 분석 (Gemini 기반)
 =====================================================
 
-Pinecone(벡터DB) + Gemini(임베딩·LLM) + LangChain으로 리뷰를 근거로 답한다.
+Pinecone(벡터DB) + Gemini(임베딩·LLM) + LangChain으로 리뷰를 근거로 답합니다.
 
-키가 없으면 이 모듈은 '비활성'이며, 챗봇은 약물 상담만 제공한다.
-키(GEMINI_API_KEY + PINECONE_API_KEY)를 넣으면 리뷰 검색 기반 답변이 활성화된다.
+키가 없으면 이 모듈은 '비활성'이며, 챗봇은 약물 상담만 제공합니다.
+키(GEMINI_API_KEY + PINECONE_API_KEY)를 넣으면 리뷰 검색 기반 답변이 활성화됩니다.
 
-* 답변에는 어떤 리뷰를 근거로 했는지 함께 표시한다(RAG의 요점).
-* Gemini는 무료 티어가 넉넉해 부담이 적다.
+* 답변에는 어떤 리뷰를 근거로 했는지 함께 표시합니다(RAG의 요점).
+* Gemini는 무료 티어가 넉넉해 부담이 적습니다.
 """
 
 import json
@@ -78,7 +78,7 @@ def ingest_reviews():
 
 
 def answer_review_question(question: str) -> dict:
-    """리뷰 기반 질문에 답한다 (RAG). 근거 리뷰를 함께 반환."""
+    """리뷰 기반 질문에 답합니다 (RAG). 근거 리뷰를 함께 반환."""
     if not rag_available():
         return {
             "type": "review",

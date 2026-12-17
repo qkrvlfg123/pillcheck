@@ -2,17 +2,17 @@
 필체크 — 영양소 안내 엔진 (약물 연계)
 =====================================
 
-직업·나이·수면/근무 패턴을 입력하면 '부족하기 쉬운' 영양소를 안내한다.
-복용 중인 약이 있으면 영양제-약물 상호작용도 함께 점검한다.
+직업·나이·수면/근무 패턴을 입력하면 '부족하기 쉬운' 영양소를 안내합니다.
+복용 중인 약이 있으면 영양제-약물 상호작용도 함께 점검합니다.
 
 법적 원칙 (약사법·건강기능식품법):
-  - 질병 치료·예방 효과를 표방하지 않는다.
-  - 특정 제품·브랜드를 판매 유도하지 않는다(성분 수준 정보만).
+  - 질병 치료·예방 효과를 표방하지 않습니다.
+  - 특정 제품·브랜드를 판매 유도하지 않습니다(성분 수준 정보만).
   - '무조건 먹으라'가 아니라 '부족할 수 있으니 참고, 전문가 상담'으로 안내.
-  - 과잉 섭취 위험도 함께 고지한다.
+  - 과잉 섭취 위험도 함께 고지합니다.
 
-이 엔진은 진단·처방을 하지 않는다. 결핍 여부는 혈액검사로 확인해야 하며,
-여기 정보는 일반적 경향 안내일 뿐이다.
+이 엔진은 진단·처방을 하지 않습니다. 결핍 여부는 혈액검사로 확인해야 하며,
+여기 정보는 일반적 경향 안내일 뿐입니다.
 """
 
 import json
@@ -69,7 +69,7 @@ NUTRIENT_DRUG_INTERACTIONS = {
 
 def check_nutrient_drug(nutrient_ids, drug_list):
     """
-    사용자가 먹는/고려하는 영양제와 복용약을 직접 대조한다(추천과 별개).
+    사용자가 먹는/고려하는 영양제와 복용약을 직접 대조합니다(추천과 별개).
     nutrient_ids: 영양소 id 목록 (예: ["omega3","vitamin_k","calcium"])
     drug_list: 복용약 목록
     """
@@ -93,8 +93,8 @@ def guide(occupation_ids=None, age_band=None, sleep_short=False, drug_list=None)
     if sleep_short and "sleep_deprived" not in occupation_ids:
         occupation_ids.append("sleep_deprived")
 
-    # 관련 영양소 수집: 등장 횟수가 아니라 '어떤 조건 때문인지' 근거를 모은다.
-    # 각 영양소마다 그것을 지목한 조건(직업/나이)과 이유를 함께 저장한다.
+    # 관련 영양소 수집: 등장 횟수가 아니라 '어떤 조건 때문인지' 근거를 모읍니다.
+    # 각 영양소마다 그것을 지목한 조건(직업/나이)과 이유를 함께 저장합니다.
     nutrient_basis = {}   # nutrient -> [(조건라벨, 이유), ...]
     reasons = []
 
@@ -114,7 +114,7 @@ def guide(occupation_ids=None, age_band=None, sleep_short=False, drug_list=None)
                 reasons.append((ab["label"], ab["nutrients"], ab["reason"]))
 
     # 정렬 근거: '몇 개의 조건이 이 영양소를 지목했나'를 쓰되,
-    # 그 숫자 자체를 점수로 보여주지 않고 '어떤 조건들 때문인지'를 보여준다.
+    # 그 숫자 자체를 점수로 보여주지 않고 '어떤 조건들 때문인지'를 보여줍니다.
     # 동점이면 이름 안정정렬. (조건이 많이 겹칠수록 더 관련성이 크다는 근거)
     ranked = sorted(nutrient_basis.keys(),
                     key=lambda n: (-len(nutrient_basis[n]), n))

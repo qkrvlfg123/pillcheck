@@ -5,19 +5,19 @@ DUR 기반 상호작용·주의 판정 (통합 진입점)
 제품명/성분명 목록을 받아 식약처 DUR 공식 데이터로:
   1) 병용금기(두 약을 함께 쓰면 안 되는 절대 금기)
   2) 품목 단위 주의(노인주의·임부금기·특정연령대금기 등)
-를 조회해 돌려준다.
+를 조회해 돌려줍니다.
 
 파이프라인:
   이름 → (drug_permit_resolver) 허가정보 ITEM_SEQ → (dur_api) DUR 품목정보 조회
 
 중요한 범위 한계(실측으로 확인):
-- DUR '병용금기'는 **절대 금기만** 등재한다. 와파린+NSAID처럼 흔히 '주의'로 다루는
-  조합은 DUR 병용금기에 없다(용량주의/임상판단 영역). 따라서 DUR는 앱의 로컬 규칙을
-  **대체하지 않고**, 자신이 덮는 범주에서 공식 근거로 **보강**한다.
+- DUR '병용금기'는 **절대 금기만** 등재합니다. 와파린+NSAID처럼 흔히 '주의'로 다루는
+  조합은 DUR 병용금기에 없습니다(용량주의/임상판단 영역). 따라서 DUR는 앱의 로컬 규칙을
+  **대체하지 않고**, 자신이 덮는 범주에서 공식 근거로 **보강**합니다.
 - DUR 병용금기는 특정 품목코드로 등재되므로, 한 성분도 여러 후보 제품을 시도해야
-  놓치지 않는다(아래 max_try).
+  놓치지 않습니다(아래 max_try).
 
-반환 결과에는 출처가 "식약처 DUR"로 표시된다. 등재가 없다고 안전을 뜻하지 않는다.
+반환 결과에는 출처가 "식약처 DUR"로 표시됩니다. 등재가 없다고 안전을 뜻하지 않습니다.
 """
 
 from concurrent.futures import ThreadPoolExecutor
@@ -91,8 +91,8 @@ def check_interactions(drugs, with_cautions=True):
       "unresolved": [label ...],           # 허가정보에서 못 찾은 약
     }
     """
-    # 약 하나하나의 조회는 서로 독립이라 병렬로 보낸다. 입력 순서대로 결과를 거두므로
-    # 판정 결과는 순차 조회와 같다. 동시 HTTP 수는 dur_api 의 세마포어가 묶는다.
+    # 약 하나하나의 조회는 서로 독립이라 병렬로 보냅니다. 입력 순서대로 결과를 거두므로
+    # 판정 결과는 순차 조회와 같습니다. 동시 HTTP 수는 dur_api 의 세마포어가 묶습니다.
     if len(drugs) > 1 and _dur.MAX_WORKERS > 1:
         with ThreadPoolExecutor(max_workers=min(_dur.MAX_WORKERS, len(drugs))) as ex:
             pending = [ex.submit(dur_profile, d["label"], d.get("product_name"),

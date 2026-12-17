@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 type CookieToSet = { name: string; value: string; options?: Record<string, unknown> };
 
-// 만료된 인증 토큰을 갱신하고 쿠키를 동기화한다.
+// 만료된 인증 토큰을 갱신하고 쿠키를 동기화합니다.
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
 
