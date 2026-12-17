@@ -67,7 +67,7 @@ uvicorn app.main:app --reload
 | 음성 인식 | Web Speech API의 `SpeechRecognition` / `webkitSpeechRecognition` (`ko-KR`) |
 | 음성 합성 | Web Speech API의 `speechSynthesis` (`ko-KR`) |
 | 백엔드 | `apps/10-review-chatbot`의 `POST /chat`. Vercel 배포본은 `api/chat.py` |
-| 필요한 키 | 불필요 (로컬에서는 10 챗봇 서버가 떠 있어야 한다) |
+| 필요한 키 | 불필요 (로컬에서는 10 챗봇 서버가 떠 있어야 합니다) |
 
 ## 주의사항
 
