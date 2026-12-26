@@ -22,7 +22,7 @@ import urllib.request
 from .graph import advisor, engine
 from .retriever import retrieve
 
-MODEL = os.getenv("GRAPHRAG_MODEL") or "gemini-3.6-flash"
+MODEL = os.getenv("GRAPHRAG_MODEL") or "gemini-3.5-flash-lite"
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
 TIMEOUT_SEC = 30
 
@@ -37,7 +37,8 @@ SYSTEM = """너는 복용약 안내문을 쉬운 한국어로 풀어 쓰는 도�
 - "안전하다", "괜찮다", "먹어도 된다"처럼 안심시키는 말을 쓰지 않는다. 약을 끊거나 바꾸라고 지시하지 않는다.
 - evidence 하나마다 points 항목을 하나씩, 빠짐없이 쓴다. text는 한두 문장, 해요체.
 - conditional이 true인 근거는 "65세 이상이라면"처럼 조건을 붙인다.
-- verified가 false인 근거는 "알려져 있어요"처럼 단정하지 않게 쓴다.
+- verified가 false인 근거는 위험을 "~할 수 있다고 알려져 있어요"처럼 단정하지 않게 쓴다. 권고 문장은 그대로 권고로 쓴다.
+- message에 나온 검사 이름(예: INR)은 빼지 않는다.
 - summary는 전체를 한 문장으로 요약한다."""
 
 
