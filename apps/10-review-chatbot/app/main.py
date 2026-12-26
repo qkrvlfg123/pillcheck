@@ -41,6 +41,10 @@ class ChatRequest(BaseModel):
     age: int | None = None
 
 
+class GraphAskRequest(ChatRequest):
+    use_dur: bool = False     # True면 식약처 DUR 병용금기도 근거에 더함
+
+
 class DrugCheckRequest(BaseModel):
     drugs: list[str]
     age: int | None = None
@@ -83,9 +87,9 @@ def chat(req: ChatRequest):
 
 
 @app.post("/graph-ask")
-def graph_ask(req: ChatRequest):
+def graph_ask(req: GraphAskRequest):
     """약 지식그래프에서 근거를 찾아 쉬운 말로 설명합니다. 위험도는 규칙 엔진이 정합니다."""
-    return answer_with_graph(req.message.strip(), age=req.age)
+    return answer_with_graph(req.message.strip(), age=req.age, use_dur=req.use_dur)
 
 
 def _dur_module():

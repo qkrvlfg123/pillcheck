@@ -8,6 +8,7 @@ LLM 자리에는 정해진 답을 돌려주는 가짜 함수를 넣습니다. �
 """
 import os
 import sys
+from contextlib import contextmanager
 from itertools import combinations
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -15,6 +16,7 @@ sys.path.insert(0, os.path.join(ROOT, "apps", "10-review-chatbot"))
 os.environ.pop("GEMINI_API_KEY", None)
 os.environ.pop("DUR_SERVICE_KEY", None)
 
+import dur_replay                                   # noqa: E402
 from graphrag import answerer, retriever            # noqa: E402
 from graphrag.graph import advisor, build_graph, engine    # noqa: E402
 
@@ -93,6 +95,52 @@ def test_elderly_caution_depends_on_age():
     q = "자낙스랑 타이레놀"
     assert rule_ids(retriever.retrieve(q, age=70), "노인주의")
     assert not rule_ids(retriever.retrieve(q, age=30), "노인주의")
+
+
+# ---------------------------------------------------------------- 식약처 DUR
+
+@contextmanager
+def recorded_dur():
+    """식약처를 실제로 부르지 않고, 녹음해 둔 응답(tests/fixtures)을 돌려줍니다."""
+    api, resolver = engine.dur_api, sys.modules["drug_permit_resolver"]
+    saved = (api._get, resolver._get, api.SERVICE_KEY, resolver._CACHE, resolver._save_cache)
+    try:
+        yield dur_replay.install_replay(engine, api, resolver, dur_replay._read_json(dur_replay.TAPE_PATH))
+    finally:
+        api._get, resolver._get, api.SERVICE_KEY, resolver._CACHE, resolver._save_cache = saved
+        api.clear_cache()
+
+
+def test_dur_taboo_becomes_evidence_and_raises_risk():
+    """자체 규칙에는 없고 DUR에만 있는 금기. 엔진 등급은 '낮음'이라 그대로 보여 주면 안 됩니다."""
+    q = "돔페리돈이랑 에스시탈로프람 같이 먹어도 돼?"
+    assert retriever.retrieve(q)["risk"]["level"] == "낮음"
+    with recorded_dur() as missing:
+        found = retriever.retrieve(q, use_dur=True)
+        text = answerer.answer(q, use_dur=True)["answer"]
+    assert not missing
+    taboo = [e for e in found["evidence"] if e["kind"] == "DUR 병용금기"]
+    assert [set(e["drugs"]) for e in taboo] == [{"돔페리돈", "에스시탈로프람"}]
+    assert found["risk"]["level"] == "높음" and "[위험도] 높음" in text and "15059486" in text
+
+
+def test_dur_matches_recorded_verdict():
+    """녹음된 대표 조합에서 GraphRAG가 찾은 금기 수 = 기대값의 금기 수. 나머지 근거와 위험도는 그대로."""
+    want = dur_replay._read_json(dur_replay.EXPECTED_PATH)
+    with recorded_dur():
+        for case in dur_replay.CASES:
+            found, local = retriever.retrieve_drugs(case, use_dur=True), retriever.retrieve_drugs(case)
+            n = len(rule_ids(found, "DUR 병용금기"))
+            assert n == len(want[dur_replay.case_id(case)]["taboo"]), case
+            assert rule_ids(found, "상호작용") == rule_ids(local, "상호작용"), case
+            if not n:
+                assert found["risk"] == local["risk"], case
+
+
+def test_dur_without_key_is_reported():
+    r = answerer.answer("와파린이랑 부루펜", use_dur=True)
+    assert r["dur"]["available"] is False and "DUR은 조회하지 못해" in r["answer"]
+    assert answerer.answer("와파린이랑 부루펜")["dur"] is None
 
 
 # ---------------------------------------------------------------- 설명

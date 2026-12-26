@@ -38,6 +38,7 @@ SYSTEM = """너는 복용약 안내문을 쉬운 한국어로 풀어 쓰는 도�
 - evidence 하나마다 points 항목을 하나씩, 빠짐없이 쓴다. text는 한두 문장, 해요체.
 - conditional이 true인 근거는 "65세 이상이라면"처럼 조건을 붙인다.
 - verified가 false인 근거는 위험을 "~할 수 있다고 알려져 있어요"처럼 단정하지 않게 쓴다. 권고 문장은 그대로 권고로 쓴다.
+- 식약처 병용금기 근거는 식약처가 함께 쓰지 않도록 정한 조합이라는 점을 꼭 쓴다.
 - message에 나온 검사 이름(예: INR)은 빼지 않는다.
 - summary는 전체를 한 문장으로 요약한다."""
 
@@ -190,6 +191,11 @@ def _render(found, explanation):
     if found["unresolved"]:
         lines.append(f"확인하지 못한 약: {', '.join(found['unresolved'])}")
     lines.append("여기에 없는 약은 검사하지 못했어요.")
+    if found["dur"]:
+        if not found["dur"]["available"]:
+            lines.append("식약처 DUR은 조회하지 못해 자체 규칙으로만 확인했어요.")
+        elif found["dur"]["not_found"]:
+            lines.append(f"식약처 DUR에서 찾지 못한 약: {', '.join(found['dur']['not_found'])}")
     if found["risk"]:
         lines.append(f"\n[위험도] {found['risk']['level']}")
         lines += [f"· {r}" for r in found["risk"]["reasons"]]
@@ -213,10 +219,11 @@ def _render(found, explanation):
     return "\n".join(lines + ["", DISCLAIMER])
 
 
-def answer(question, age=None, llm=None):
+def answer(question, age=None, use_dur=False, llm=None):
     """질문 하나에 대한 GraphRAG 답변."""
-    found = retrieve(question, age=age)
-    out = {"type": "graph", "drugs": found["drugs"], "risk": found["risk"], "evidence": found["evidence"]}
+    found = retrieve(question, age=age, use_dur=use_dur)
+    out = {"type": "graph", "drugs": found["drugs"], "risk": found["risk"], "evidence": found["evidence"],
+           "dur": found["dur"]}
     if not found["drugs"]:
         return {**out, "written_by": "rules", "fallback_reasons": [],
                 "answer": "어떤 약인지 찾지 못했어요. 약 봉지에 적힌 이름으로 다시 알려 주세요."}

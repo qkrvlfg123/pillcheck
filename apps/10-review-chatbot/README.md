@@ -64,6 +64,7 @@ python -m graphrag.ontology pillcheck.ttl    # 검사하고 RDF 파일로 저장
 ```
 
 - `GEMINI_API_KEY`가 있으면 LLM이 설명합니다(추가 설치 없음). 없거나 실패하면 규칙의 안내 문구를 그대로 씁니다. 응답의 `written_by`가 `llm`인지 `rules`인지로 구분합니다.
+- `use_dur: true`(명령줄은 `--dur`)이면 식약처 DUR 병용금기를 조회해 근거에 더합니다. `DUR_SERVICE_KEY`가 필요하고, 없거나 실패하면 자체 규칙으로만 확인했다고 답변에 적습니다. DUR 금기가 있으면 위험도는 "높음"입니다. 노인주의·임부금기 같은 품목 단위 주의는 여기서 조회하지 않습니다.
 - 모델은 `gemini-3.5-flash-lite`(`GRAPHRAG_MODEL`로 변경). `gemini-3.6-flash`는 시험 때 응답이 없거나 18초가 걸려 쓰지 않았습니다 (기록).
 - 실제 호출 시험(2026-12-26): 규칙 23건의 약물군 쌍과 제품 질문 7개, 모두 30개. 받은 설명 33번이 모두 근거 검사를 통과했고 응답은 대부분 1초 안팎이었습니다. 무료 키의 분당 한도(HTTP 429)에 걸린 질문은 규칙 문구로 답했고, 다시 물었을 때 LLM 설명이 나왔습니다 (기록).
 - 질문 원문과 나이는 Gemini에 보내지 않습니다. 약 이름과 찾은 근거만 보냅니다.
@@ -93,7 +94,7 @@ python -m graphrag.ontology pillcheck.ttl    # 검사하고 RDF 파일로 저장
 | `GET` | `/common-drugs` | '약 고르기' 버튼용 카테고리별 약 목록 |
 | `GET` | `/dur-status` | 서버에 DUR 키가 있는지 여부(`dur_available`). 키 값은 반환하지 않습니다 |
 | `POST` | `/chat` | `{ message, age? }`. 자동 라우팅(약물 상담 / 리뷰 RAG) |
-| `POST` | `/graph-ask` | `{ message, age? }`. 그래프에서 근거를 찾아 설명. `answer`, `risk`, `evidence`(근거와 경로), `written_by` 반환 |
+| `POST` | `/graph-ask` | `{ message, age?, use_dur? }`. 그래프에서 근거를 찾아 설명. `answer`, `risk`, `evidence`(근거와 경로), `written_by` 반환 |
 | `POST` | `/drug-check` | `{ drugs: [...], age?, use_dur? }`. 약 목록으로 직접 상호작용 검사. 약은 15개까지만 받습니다(`MAX_DRUGS`). `use_dur` 기본값은 `false` |
 
 API 문서: http://localhost:8000/docs
