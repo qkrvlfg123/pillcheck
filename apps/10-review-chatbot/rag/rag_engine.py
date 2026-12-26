@@ -20,7 +20,7 @@ INDEX_NAME = "pillcheck-reviews"
 # Gemini 임베딩 차원 (gemini-embedding-001 기본 3072, 여기선 768로 축소해 저장 효율↑)
 EMBED_MODEL = "models/gemini-embedding-001"
 EMBED_DIM = 768
-CHAT_MODEL = "gemini-2.0-flash"
+CHAT_MODEL = "gemini-3.6-flash"    # gemini-2.0-flash 는 2026-06-01 종료
 
 
 def rag_available() -> bool:

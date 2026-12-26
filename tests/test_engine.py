@@ -75,6 +75,13 @@ def test_product_names_trigger_pair_rules():
     assert level(["디오반", "탁센"]) == "높음"
 
 
+def test_combination_product_gets_elderly_caution():
+    """이전 버그: 이부프로펜 복합제(이지엔6이브)는 효능군 이름이 달라 노인주의가 뜨지 않았습니다."""
+    for name in ["이지엔6애니", "이지엔6이브"]:
+        found = check([name, "노바스크"], age=70)["axis4_elderly"]
+        assert [f["message"] for f in found] == [engine.ELDERLY_CAUTION_CLASSES["NSAID"]], name
+
+
 def test_combination_product_uses_each_ingredient():
     """복합제는 성분별로 규칙을 찾습니다: 게보린(아세트아미노펜 + 카페인) + 스틸녹스 → 카페인–수면제 규칙."""
     assert "DDI016" in rules(["게보린", "스틸녹스"])

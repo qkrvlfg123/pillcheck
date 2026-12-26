@@ -133,7 +133,7 @@ PINECONE_API_KEY=      # https://pinecone.io (무료 티어)
 | 백엔드 | FastAPI + Uvicorn, Pydantic v2 |
 | 언어 | Python (표준 라이브러리 우선) |
 | 약물 판정 | 자체 4축 엔진. 옵션으로 식약처 DUR OpenAPI(`DURPrdlstInfoService03`) 보강 |
-| RAG | LangChain + Pinecone(벡터DB) + Gemini(`gemini-embedding-001` 768차원, `gemini-2.0-flash`) |
+| RAG | LangChain + Pinecone(벡터DB) + Gemini(`gemini-embedding-001` 768차원, `gemini-3.6-flash`) |
 | 프런트 | 정적 HTML/CSS/JS (`static/index.html`, `static/voice.html`) |
 | 필요한 키 | 약물 상담은 불필요. DUR·RAG는 선택 |
 

@@ -335,22 +335,34 @@ def _axis_polypharmacy(drugs, n_unresolved=0):
 
 # ── 축 4: 노인/연령 주의 ─────────────────────────────────────────────
 
+ELDERLY_CAUTION_CLASSES = {
+    "BENZODIAZEPINE": "고령자에서 낙상·인지저하·섬망 위험이 커요.",
+    "Z_DRUG": "고령자에서 야간 낙상·혼동 위험이 있어요.",
+    "NSAID": "고령자에서 위장출혈·신장 부담 위험이 커요.",
+    "ANTIHISTAMINE_2ND": "고령자에서 졸림·입마름이 두드러질 수 있어요.",
+}
+
+
+def _elderly_classes(drug):
+    """이 약이 해당하는 노인주의 효능군.
+
+    이전에는 제품의 효능군 이름만 봐서, 이부프로펜 복합제인 이지엔6이브(NSAID_COMBO)에
+    노인주의가 뜨지 않았습니다. 병용 규칙처럼 약물사전 ID로도 찾아 복합제의 성분까지 봅니다.
+    """
+    classes = [drug.get("therapeutic_class", "")]
+    classes += [_DICT_BY_ID[rx].get("therapeutic_class", "") for rx in rule_ids_of(drug) if rx in _DICT_BY_ID]
+    return [c for c in dict.fromkeys(classes) if c in ELDERLY_CAUTION_CLASSES]
+
+
 def _axis_elderly(drugs, age=None):
     """
     노인주의 약물 표시. 실제 판정은 DUR '노인주의' 항목이 담당.
     데모에서는 성분 태그로 대략의 주의 신호만 줍니다.
     age가 주어지고 65+ 이면 노인주의를 강조.
     """
-    ELDERLY_CAUTION_CLASSES = {
-        "BENZODIAZEPINE": "고령자에서 낙상·인지저하·섬망 위험이 커요.",
-        "Z_DRUG": "고령자에서 야간 낙상·혼동 위험이 있어요.",
-        "NSAID": "고령자에서 위장출혈·신장 부담 위험이 커요.",
-        "ANTIHISTAMINE_2ND": "고령자에서 졸림·입마름이 두드러질 수 있어요.",
-    }
     findings = []
     for d in drugs:
-        cls = d.get("therapeutic_class", "")
-        if cls in ELDERLY_CAUTION_CLASSES:
+        for cls in _elderly_classes(d):
             findings.append({
                 "drug": d["약물군"],
                 "message": ELDERLY_CAUTION_CLASSES[cls],

@@ -93,9 +93,7 @@ def _add_ingredient(g, name):
 def _add_tags_and_elderly(g, node, drug):
     for tag in drug.get("ingredient_tags", []):
         g.add_edge(node, "태그", g.add_node("태그:" + tag, "태그", tag))
-    # 노인주의 기준은 엔진 함수 안에만 있으므로, 같은 약을 엔진에 넣어 나온 결과를 그대로 옮깁니다.
-    for f in engine._axis_elderly([drug]):
-        cls = drug["therapeutic_class"]
+    for cls, f in zip(engine._elderly_classes(drug), engine._axis_elderly([drug])):
         rule = g.add_node("노인주의:" + cls, "노인주의", "고령자 주의", message=f["message"],
                           evidence_level=f["evidence_level_ko"], evidence_note=f["evidence_note"])
         _cite(g, rule, f["source_ids"])

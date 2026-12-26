@@ -54,7 +54,7 @@ README·SOURCES 에서 모아 한 곳에 적은 것. 실행 전에 미리 써 �
 | ID | 기준 | 확인 방법 | 결과 |
 |---|---|---|---|
 | V1 | 모든 규칙이 출처·근거수준·검증 상태를 갖춤 | `verify_evidence.py` | 23건 중 23건 |
-| V2 | 과거에 났던 오류가 다시 나지 않음 | `tests/test_engine.py` | 27개 중 27개 통과 |
+| V2 | 과거에 났던 오류가 다시 나지 않음 | `tests/test_engine.py` | 28개 중 28개 통과 |
 | V3 | 그 테스트가 실제로 어긋남을 잡아냄 | `tests/selftest_mutations.py` | 10가지 중 8가지 탐지, 2가지는 근거 기록 |
 | V4 | 외부 API 응답이 바뀌어도 판정이 불변 | `tests/dur_replay.py verify` — 녹음본으로 대조, 네트워크 불필요 | 통과 |
 | V5 | 같은 입력에 같은 결과 | `tests/repro_check.py` 로 2회 실행 비교 | [`tests/repro_report.md`](tests/repro_report.md) |
