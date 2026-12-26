@@ -1,5 +1,7 @@
 # 필체크 (PillCheck)
 
+[![필체크 한 장 요약 슬라이드](docs/portfolio_slide.jpg)](docs/portfolio_slide.jpg)
+
 [![demo](https://img.shields.io/badge/demo-음성_비서-2e9bcb)](https://voice-assistant-qkrvlfg123.vercel.app)
 
 여러 약을 함께 복용할 때의 위험을 출처가 붙은 규칙 데이터로 확인하는 서비스. 병용금기, 성분 중복, 다제약물, 노인주의를 한 번에 점검하고, 위험이 확인되면 가까운 약국·병원 상담으로 연결.
