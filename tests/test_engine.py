@@ -82,6 +82,16 @@ def test_combination_product_gets_elderly_caution():
         assert [f["message"] for f in found] == [engine.ELDERLY_CAUTION_CLASSES["NSAID"]], name
 
 
+def test_elderly_antihistamine_caution_is_first_generation_only():
+    """이전 버그: Beers 근거를 달고 2세대(지르텍·알레그라)에 떴고, 정작 1세대가 든 감기약에는 뜨지 않았습니다."""
+    def cautions(name):
+        return [f["message"] for f in check([name, "노바스크"], age=70)["axis4_elderly"]]
+    for name in ["판피린큐", "판콜에이", "테라플루"]:
+        assert cautions(name) == [engine.ELDERLY_CAUTION_CLASSES["COLD_COMBO"]], name
+    for name in ["지르텍", "알레그라", "클라리틴"]:
+        assert cautions(name) == [], name
+
+
 def test_combination_product_uses_each_ingredient():
     """복합제는 성분별로 규칙을 찾습니다: 게보린(아세트아미노펜 + 카페인) + 스틸녹스 → 카페인–수면제 규칙."""
     assert "DDI016" in rules(["게보린", "스틸녹스"])

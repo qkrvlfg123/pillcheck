@@ -339,7 +339,12 @@ ELDERLY_CAUTION_CLASSES = {
     "BENZODIAZEPINE": "고령자에서 낙상·인지저하·섬망 위험이 커요.",
     "Z_DRUG": "고령자에서 야간 낙상·혼동 위험이 있어요.",
     "NSAID": "고령자에서 위장출혈·신장 부담 위험이 커요.",
-    "ANTIHISTAMINE_2ND": "고령자에서 졸림·입마름이 두드러질 수 있어요.",
+    # 종합감기약의 클로르페니라민(1세대 항히스타민). 2세대(지르텍·알레그라)는 Beers 목록에 없습니다.
+    "COLD_COMBO": "감기약에 든 항히스타민 성분 때문에 고령자에서 혼동·입마름·변비 위험이 커요.",
+}
+_BEERS_NOTE = "미국노인의학회 Beers Criteria 2023: 65세↑ 잠재적 부적절 약물. 벤조디아제핀·Z드럭·NSAID의 낙상·섬망·출혈 위험 명시."
+_ELDERLY_NOTES = {
+    "COLD_COMBO": "미국노인의학회 Beers Criteria 2023: 1세대 항히스타민(클로르페니라민 등)은 65세↑에서 피하도록 권고(근거의 질 중간).",
 }
 
 
@@ -369,7 +374,7 @@ def _axis_elderly(drugs, age=None):
                 "applies": (age is None) or (age >= 65),
                 "evidence_level_ko": "강" if cls in ("BENZODIAZEPINE", "Z_DRUG", "NSAID") else "중",
                 "source_ids": ["BEERS_2023"],
-                "evidence_note": "미국노인의학회 Beers Criteria 2023: 65세↑ 잠재적 부적절 약물. 벤조디아제핀·Z드럭·NSAID의 낙상·섬망·출혈 위험 명시.",
+                "evidence_note": _ELDERLY_NOTES.get(cls, _BEERS_NOTE),
             })
     return findings
 
