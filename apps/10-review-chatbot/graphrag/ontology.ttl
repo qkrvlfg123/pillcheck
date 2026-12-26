@@ -1,0 +1,43 @@
+# 필체크 온톨로지 (OWL 2 RL)
+# 약 지식그래프에 어떤 종류가 있고 어떤 관계로 이어지는지 정의합니다. 실제 내용(노드)은 graph.py 가 만듭니다.
+@prefix pc:   <https://github.com/qkrvlfg123/pillcheck/ontology#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://github.com/qkrvlfg123/pillcheck/ontology> a owl:Ontology ; rdfs:label "필체크 온톨로지"@ko .
+
+# ── 종류 ──
+pc:Medicine        a owl:Class ; rdfs:label "약"@ko ; rdfs:comment "제품 또는 약물군. 사용자가 이름으로 말할 수 있는 것"@ko .
+pc:Product         a owl:Class ; rdfs:subClassOf pc:Medicine ; rdfs:label "제품"@ko .
+pc:DrugClass       a owl:Class ; rdfs:subClassOf pc:Medicine ; rdfs:label "약물군"@ko .
+pc:Ingredient      a owl:Class ; rdfs:label "성분"@ko .
+pc:Tag             a owl:Class ; rdfs:label "태그"@ko .
+pc:Rule            a owl:Class ; rdfs:label "규칙"@ko .
+pc:InteractionRule a owl:Class ; rdfs:subClassOf pc:Rule ; rdfs:label "상호작용 규칙"@ko .
+pc:DuplicateRule   a owl:Class ; rdfs:subClassOf pc:Rule ; rdfs:label "중복 규칙"@ko .
+pc:ElderlyCaution  a owl:Class ; rdfs:subClassOf pc:Rule ; rdfs:label "노인주의"@ko .
+pc:Source          a owl:Class ; rdfs:label "출처"@ko .
+
+[] a owl:AllDisjointClasses ;
+   owl:members ( pc:Product pc:DrugClass pc:Ingredient pc:Tag
+                 pc:InteractionRule pc:DuplicateRule pc:ElderlyCaution pc:Source ) .
+
+# ── 관계 ──
+pc:contains     a owl:ObjectProperty ; rdfs:label "함유"@ko ; rdfs:domain pc:Product ;         rdfs:range pc:Ingredient .
+pc:belongsTo    a owl:ObjectProperty ; rdfs:label "소속"@ko ; rdfs:domain pc:Ingredient ;      rdfs:range pc:DrugClass .
+pc:classifiedAs a owl:ObjectProperty ; rdfs:label "분류"@ko ; rdfs:domain pc:Product ;         rdfs:range pc:DrugClass .
+pc:hasTag       a owl:ObjectProperty ; rdfs:label "태그"@ko ; rdfs:domain pc:Medicine ;        rdfs:range pc:Tag .
+pc:hasCaution   a owl:ObjectProperty ; rdfs:label "주의"@ko ; rdfs:domain pc:Medicine ;        rdfs:range pc:ElderlyCaution .
+pc:appliesTo    a owl:ObjectProperty ; rdfs:label "대상"@ko ; rdfs:domain pc:InteractionRule ; rdfs:range pc:DrugClass .
+pc:countsTag    a owl:ObjectProperty ; rdfs:label "대상"@ko ; rdfs:domain pc:DuplicateRule ;   rdfs:range pc:Tag .
+pc:cites        a owl:ObjectProperty ; rdfs:label "출처"@ko ; rdfs:domain pc:Rule ;            rdfs:range pc:Source .
+
+# ── 추론되는 관계 (데이터에 적지 않고 추론기가 채움) ──
+# 제품은 분류된 약물군에 해당하고, 함유한 성분이 속한 약물군에도 해당한다.
+pc:inDrugClass  a owl:ObjectProperty ; rdfs:label "해당 약물군"@ko ;
+                owl:propertyChainAxiom ( pc:contains pc:belongsTo ) .
+pc:classifiedAs rdfs:subPropertyOf pc:inDrugClass .
+# 해당 약물군에 걸린 상호작용 규칙은 그 제품을 먹을 때 살펴볼 규칙이다.
+pc:hasRule      a owl:ObjectProperty ; rdfs:label "걸린 규칙"@ko ; owl:inverseOf pc:appliesTo .
+pc:relatedRule  a owl:ObjectProperty ; rdfs:label "살펴볼 규칙"@ko ;
+                owl:propertyChainAxiom ( pc:inDrugClass pc:hasRule ) .

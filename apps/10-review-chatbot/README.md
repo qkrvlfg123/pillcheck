@@ -56,6 +56,13 @@ python -m graphrag "게보린이랑 스틸녹스 같이 먹어도 돼?" --age 70
 | 검색 | `graphrag/retriever.py` | 질문 속 약에서 출발해 두 약을 잇는 규칙과 출처를 찾습니다. 약이 하나면 그 약에 걸린 규칙을 모두 찾습니다 |
 | 설명 | `graphrag/answerer.py` | Gemini가 찾은 근거만 보고 설명을 쓰고, 코드가 근거를 벗어났는지 검사합니다 |
 
+온톨로지(`graphrag/ontology.ttl`, OWL 2 RL)는 그래프의 종류와 관계를 정의합니다. `graphrag/ontology.py`가 그래프를 RDF로 옮겨 구조가 맞는지 검사하고, "제품 → 해당 약물군 → 살펴볼 규칙"을 추론합니다. 챗봇 실행에는 필요 없습니다.
+
+```bash
+pip install -r requirements-ontology.txt
+python -m graphrag.ontology pillcheck.ttl    # 검사하고 RDF 파일로 저장
+```
+
 - `GEMINI_API_KEY`가 있으면 LLM이 설명합니다(추가 설치 없음). 없거나 실패하면 규칙의 안내 문구를 그대로 씁니다. 응답의 `written_by`가 `llm`인지 `rules`인지로 구분합니다.
 - 모델은 `gemini-3.5-flash-lite`(`GRAPHRAG_MODEL`로 변경). `gemini-3.6-flash`는 시험 때 응답이 없거나 18초가 걸려 쓰지 않았습니다 (기록).
 - 실제 호출 시험(2026-12-26): 규칙 23건의 약물군 쌍과 제품 질문 7개, 모두 30개. 받은 설명 33번이 모두 근거 검사를 통과했고 응답은 대부분 1초 안팎이었습니다. 무료 키의 분당 한도(HTTP 429)에 걸린 질문은 규칙 문구로 답했고, 다시 물었을 때 LLM 설명이 나왔습니다 (기록).

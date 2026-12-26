@@ -1,5 +1,5 @@
 # 규칙 엔진 회귀 테스트와 역방향 시험 자동 실행.
-# 전부 표준 라이브러리만 쓰고 네트워크를 타지 않습니다. DUR 조회는 저장된 응답 테이프로 대조합니다.
+# 온톨로지 검사(rdflib·owlrl 설치)를 빼면 전부 표준 라이브러리만 쓰고 네트워크를 타지 않습니다. DUR 조회는 저장된 응답 테이프로 대조합니다.
 name: tests
 
 on:
@@ -20,6 +20,10 @@ jobs:
         run: python tests/test_engine.py
       - name: GraphRAG 검색·설명 검사 테스트
         run: python tests/test_graphrag.py
+      - name: 온톨로지 검사와 추론 대조
+        run: |
+          pip install -r apps/10-review-chatbot/requirements-ontology.txt
+          python tests/test_ontology.py
       - name: DUR 응답 테이프 대조
         run: python tests/dur_replay.py
       - name: 역방향 시험 (테스트가 어긋남을 잡는지)
