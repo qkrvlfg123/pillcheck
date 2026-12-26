@@ -1,0 +1,1530 @@
+{
+ "source": "식품의약품안전처 의약품안전사용서비스(DUR) 품목정보 OpenAPI",
+ "as_of": "2026-12-26",
+ "names_checked": 244,
+ "not_found": [
+  "Rifampin",
+  "감기약(항히스타민 포함)",
+  "경구피임약(복합)",
+  "고지혈증약-스타틴",
+  "고카페인음료",
+  "골다공증약-비스포스포네이트",
+  "당뇨약",
+  "소염진통제-NSAIDs",
+  "수면제-Z드럭",
+  "에너지드링크",
+  "에티닐에스트라디올+프로게스틴",
+  "위장약-H2억제제",
+  "위장운동촉진제",
+  "은교산정",
+  "이모반",
+  "잔탁",
+  "정품쌍화탕",
+  "제산제-PPI(양성자펌프억제제)",
+  "제산제/골밀도 보조 등",
+  "종합감기약",
+  "카페인 무수물",
+  "카페인·각성 보조(약국/일반)",
+  "카페인정",
+  "편두통약-트립탄",
+  "프로작",
+  "항결핵제-리팜핀",
+  "항불안제-벤조디아제핀",
+  "항생제-테트라/퀴놀론",
+  "항우울제-MAO억제제/일부",
+  "항우울제-SSRI",
+  "항히스타민(2세대·알레르기)",
+  "혈압약-이뇨제/ARB"
+ ],
+ "reasons": [
+  "근병증, 횡문근융해의 위험증가\n",
+  "QTc 연장 효과 증대로 심각한 위험(Torsade de Pointes, 심각한 심실성 부정맥 포함) 가능성\n강력한 CYP억제제가 돔페리돈의 대사를 감소시켜, 돔페리돈의 영향(이상반응 포함) 증대 가능성",
+  "상가적인 혈관수축반응, 현저한 혈압상승\n",
+  "QTc 연장 효과 증대로 심각한 위험(Torsade de Pointes, 심각한 심실성 부정맥 포함) 가능성"
+ ],
+ "profiles": {
+  "Acetaminophen": {
+   "item_seq": "196800036",
+   "item_name": "판콜에이내복액",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "Amlodipine": {
+   "item_seq": "200400113",
+   "item_name": "애니디핀정(암로디핀말레산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "Clarithromycin": {
+   "item_seq": "199500174",
+   "item_name": "이연클래리트로마이신정",
+   "own_codes": [
+    "D000373"
+   ],
+   "taboo_partners": {
+    "D000027": 0,
+    "D000297": 1
+   }
+  },
+  "Erythromycin": {
+   "item_seq": "199500174",
+   "item_name": "이연클래리트로마이신정",
+   "own_codes": [
+    "D000373"
+   ],
+   "taboo_partners": {
+    "D000027": 0,
+    "D000297": 1
+   }
+  },
+  "Levodopa": {
+   "item_seq": "199201045",
+   "item_name": "퍼킨정25-100밀리그램(카르비도파,레보도파)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "Levothyroxine": {
+   "item_seq": "197400278",
+   "item_name": "씬지로이드정0.1밀리그램(레보티록신나트륨수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "Theophylline": {
+   "item_seq": "199800976",
+   "item_name": "테올란비서방캡슐200밀리그램(테오필린)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "Warfarin": {
+   "item_seq": "198601051",
+   "item_name": "대화와르파린나트륨정5밀리그람(수출명:COUFARIN)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "가나톤": {
+   "item_seq": "201502706",
+   "item_name": "가나톤정50밀리그램(이토프리드염산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "가스모틴": {
+   "item_seq": "200100564",
+   "item_name": "가스모틴산제(모사프리드시트르산염수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "가스터": {
+   "item_seq": "198600114",
+   "item_name": "동아가스터정20밀리그램(파모티딘)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "가스터정": {
+   "item_seq": "198600114",
+   "item_name": "동아가스터정20밀리그램(파모티딘)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "갑상선약": {
+   "item_seq": "197400278",
+   "item_name": "씬지로이드정0.1밀리그램(레보티록신나트륨수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "게보린": {
+   "item_seq": "201200252",
+   "item_name": "게보린에프정(수출용)",
+   "own_codes": [
+    "D000363"
+   ],
+   "taboo_partners": {}
+  },
+  "게보린정": {
+   "item_seq": "197900277",
+   "item_name": "게보린정(수출명:돌로린정)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "겔포스": {
+   "item_seq": "197400207",
+   "item_name": "겔포스현탁액(인산알루미늄겔)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "겔포스엠": {
+   "item_seq": "199400883",
+   "item_name": "겔포스엠현탁액",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "겔포스엠현탁액": {
+   "item_seq": "199400883",
+   "item_name": "겔포스엠현탁액",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "겔포스현탁액": {
+   "item_seq": "197400207",
+   "item_name": "겔포스현탁액(인산알루미늄겔)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "글루코파지": {
+   "item_seq": "200401014",
+   "item_name": "글루코파지정250밀리그램(메트포르민염산염)",
+   "own_codes": [
+    "D000718"
+   ],
+   "taboo_partners": {}
+  },
+  "글리메피리드": {
+   "item_seq": "199600863",
+   "item_name": "아마릴정1밀리그람(글리메피리드)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "나라믹": {
+   "item_seq": "199906868",
+   "item_name": "나라믹정2.5밀리그램(나라트립탄염산염)",
+   "own_codes": [
+    "D000287"
+   ],
+   "taboo_partners": {
+    "D000171": 2,
+    "D000650": 2
+   }
+  },
+  "나라트립탄": {
+   "item_seq": "199906868",
+   "item_name": "나라믹정2.5밀리그램(나라트립탄염산염)",
+   "own_codes": [
+    "D000287"
+   ],
+   "taboo_partners": {
+    "D000171": 2,
+    "D000650": 2
+   }
+  },
+  "나프록센": {
+   "item_seq": "197500016",
+   "item_name": "낙센정(나프록센)",
+   "own_codes": [
+    "D000982"
+   ],
+   "taboo_partners": {}
+  },
+  "낙센": {
+   "item_seq": "197500016",
+   "item_name": "낙센정(나프록센)",
+   "own_codes": [
+    "D000982"
+   ],
+   "taboo_partners": {}
+  },
+  "넥시움": {
+   "item_seq": "200009026",
+   "item_name": "넥시움정40밀리그램(에스오메프라졸마그네슘)",
+   "own_codes": [
+    "D000153"
+   ],
+   "taboo_partners": {}
+  },
+  "넥시움정": {
+   "item_seq": "200009026",
+   "item_name": "넥시움정40밀리그램(에스오메프라졸마그네슘)",
+   "own_codes": [
+    "D000153"
+   ],
+   "taboo_partners": {}
+  },
+  "노바스크": {
+   "item_seq": "200610660",
+   "item_name": "노바스크정5밀리그람(암로디핀베실산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "노바스크정": {
+   "item_seq": "200610660",
+   "item_name": "노바스크정5밀리그람(암로디핀베실산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "다이아벡스": {
+   "item_seq": "198500321",
+   "item_name": "다이아벡스정500밀리그램(메트포르민염산염)",
+   "own_codes": [
+    "D000718"
+   ],
+   "taboo_partners": {}
+  },
+  "다이아벡스엑스알서방정": {
+   "item_seq": "200511904",
+   "item_name": "다이아벡스엑스알서방정500밀리그램(메트포르민염산염)",
+   "own_codes": [
+    "D000718"
+   ],
+   "taboo_partners": {}
+  },
+  "다이아벡스정": {
+   "item_seq": "198500321",
+   "item_name": "다이아벡스정500밀리그램(메트포르민염산염)",
+   "own_codes": [
+    "D000718"
+   ],
+   "taboo_partners": {}
+  },
+  "닥터베아제": {
+   "item_seq": "200300406",
+   "item_name": "닥터베아제정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "덱시부프로펜": {
+   "item_seq": "200000930",
+   "item_name": "닥스펜정(덱시부프로펜)",
+   "own_codes": [
+    "D000086"
+   ],
+   "taboo_partners": {}
+  },
+  "독시사이클린": {
+   "item_seq": "198000105",
+   "item_name": "국제독시사이클린하이클레이트수화물캡슐100밀리그램",
+   "own_codes": [
+    "D000503"
+   ],
+   "taboo_partners": {}
+  },
+  "돔페리돈": {
+   "item_seq": "198900817",
+   "item_name": "알보젠돔페리돈정",
+   "own_codes": [
+    "D000297"
+   ],
+   "taboo_partners": {
+    "D000035": 3,
+    "D000142": 3,
+    "D000256": 3,
+    "D000373": 1,
+    "D000793": 3
+   }
+  },
+  "디아제팜": {
+   "item_seq": "197700525",
+   "item_name": "대원디아제팜정2밀리그램(수출명:디아잠정2밀리그램)(수출명2:트레즈콘정2밀리그램)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "디오반": {
+   "item_seq": "200108763",
+   "item_name": "디오반필름코팅정80밀리그램(발사르탄)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "디오반정": {
+   "item_seq": "200209695",
+   "item_name": "코디오반정160/12.5밀리그램(발사르탄, 히드로클로로티아지드)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "디오반필름코팅정": {
+   "item_seq": "200108763",
+   "item_name": "디오반필름코팅정80밀리그램(발사르탄)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "라니티딘": {
+   "item_seq": "199001281",
+   "item_name": "알사논정(염산라니티딘)(수출용)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "라베프라졸": {
+   "item_seq": "200004370",
+   "item_name": "파리에트정10밀리그람(라베프라졸나트륨)",
+   "own_codes": [
+    "D000204"
+   ],
+   "taboo_partners": {}
+  },
+  "라식스": {
+   "item_seq": "196400036",
+   "item_name": "라식스주사(푸로세미드)",
+   "own_codes": [
+    "D000798"
+   ],
+   "taboo_partners": {}
+  },
+  "란스톤": {
+   "item_seq": "199907311",
+   "item_name": "란스톤캡슐(란소프라졸과립)",
+   "own_codes": [
+    "D000699"
+   ],
+   "taboo_partners": {}
+  },
+  "란스톤엘에프디티정": {
+   "item_seq": "200510973",
+   "item_name": "란스톤엘에프디티정15밀리그램(란소프라졸)",
+   "own_codes": [
+    "D000699"
+   ],
+   "taboo_partners": {}
+  },
+  "레보도파": {
+   "item_seq": "199201045",
+   "item_name": "퍼킨정25-100밀리그램(카르비도파,레보도파)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "레보텐션": {
+   "item_seq": "200606326",
+   "item_name": "레보텐션정2.5밀리그램(S-암로디핀베실산염2.5수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "레보텐션정": {
+   "item_seq": "200606326",
+   "item_name": "레보텐션정2.5밀리그램(S-암로디핀베실산염2.5수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "레보티록신": {
+   "item_seq": "197400278",
+   "item_name": "씬지로이드정0.1밀리그램(레보티록신나트륨수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "레보플록사신": {
+   "item_seq": "199400369",
+   "item_name": "레보펙신정(레보플록사신수화물)",
+   "own_codes": [
+    "D000793"
+   ],
+   "taboo_partners": {
+    "D000297": 3
+   }
+  },
+  "렉사프로": {
+   "item_seq": "200410512",
+   "item_name": "렉사프로정5밀리그람(에스시탈로프람옥살산염)",
+   "own_codes": [
+    "D000035"
+   ],
+   "taboo_partners": {
+    "D000297": 3
+   }
+  },
+  "로라제팜": {
+   "item_seq": "197900543",
+   "item_name": "아티반정0.5밀리그람(로라제팜)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "로라타딘": {
+   "item_seq": "199700536",
+   "item_name": "국제로라타딘정(수출용)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "로사르탄": {
+   "item_seq": "200200771",
+   "item_name": "테베텐정600밀리그램(에프로사르탄메실산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "로수바스타틴": {
+   "item_seq": "200210097",
+   "item_name": "크레스토정10밀리그램(로수바스타틴칼슘)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "리바로": {
+   "item_seq": "200500287",
+   "item_name": "리바로정1밀리그램(피타바스타틴칼슘수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "리바로정": {
+   "item_seq": "200500287",
+   "item_name": "리바로정1밀리그램(피타바스타틴칼슘수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "리보트릴": {
+   "item_seq": "200610884",
+   "item_name": "리보트릴정(클로나제팜)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "리세드로네이트": {
+   "item_seq": "200713890",
+   "item_name": "휴텍스리세드로네이트정35mg(리세드론산나트륨2.5수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "리팜피신": {
+   "item_seq": "197300021",
+   "item_name": "리포덱스캅셀(리팜피신)(수출명: 종근당리팜피신캅셀150mg)",
+   "own_codes": [
+    "D000314"
+   ],
+   "taboo_partners": {}
+  },
+  "리팜핀": {
+   "item_seq": "198300329",
+   "item_name": "리팜핀정600미리그람(리팜피신)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "리피토": {
+   "item_seq": "200410085",
+   "item_name": "리피토정20밀리그램(아토르바스타틴칼슘삼수화물)",
+   "own_codes": [
+    "D000455"
+   ],
+   "taboo_partners": {}
+  },
+  "리피토정": {
+   "item_seq": "200410085",
+   "item_name": "리피토정20밀리그램(아토르바스타틴칼슘삼수화물)",
+   "own_codes": [
+    "D000455"
+   ],
+   "taboo_partners": {}
+  },
+  "마도파": {
+   "item_seq": "199203393",
+   "item_name": "마도파에취비에스캡슐125",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "마레반": {
+   "item_seq": "198601051",
+   "item_name": "대화와르파린나트륨정5밀리그람(수출명:COUFARIN)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "마이보라": {
+   "item_seq": "200800687",
+   "item_name": "마이보라정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "맥스마빌": {
+   "item_seq": "200000363",
+   "item_name": "맥스마빌장용정",
+   "own_codes": [
+    "D000581"
+   ],
+   "taboo_partners": {}
+  },
+  "머시론": {
+   "item_seq": "200009522",
+   "item_name": "머시론정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "메바로친": {
+   "item_seq": "199000074",
+   "item_name": "메바로친정5밀리그램(프라바스타틴나트륨)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "메트포르민": {
+   "item_seq": "198500241",
+   "item_name": "글루코닐정(메트포르민염산염)",
+   "own_codes": [
+    "D000718"
+   ],
+   "taboo_partners": {}
+  },
+  "멕시롱": {
+   "item_seq": "199300273",
+   "item_name": "멕시롱액(돔페리돈)",
+   "own_codes": [
+    "D000297"
+   ],
+   "taboo_partners": {
+    "D000035": 3,
+    "D000142": 3,
+    "D000256": 3,
+    "D000373": 1,
+    "D000793": 3
+   }
+  },
+  "모사프리드": {
+   "item_seq": "200100564",
+   "item_name": "가스모틴산제(모사프리드시트르산염수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "미카르디스": {
+   "item_seq": "199907012",
+   "item_name": "미카르디스정40밀리그램(텔미사르탄)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "바리움": {
+   "item_seq": "200700501",
+   "item_name": "바리움정5밀리그람(디아제팜)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "발사르탄": {
+   "item_seq": "200108763",
+   "item_name": "디오반필름코팅정80밀리그램(발사르탄)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "베아제": {
+   "item_seq": "198700405",
+   "item_name": "베아제정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "베아제정": {
+   "item_seq": "198700405",
+   "item_name": "베아제정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "부루펜": {
+   "item_seq": "197700120",
+   "item_name": "부루펜정200밀리그램(이부프로펜)",
+   "own_codes": [
+    "D000363"
+   ],
+   "taboo_partners": {}
+  },
+  "부루펜시럽": {
+   "item_seq": "198601920",
+   "item_name": "어린이부루펜시럽(이부프로펜)",
+   "own_codes": [
+    "D000363"
+   ],
+   "taboo_partners": {}
+  },
+  "부루펜정": {
+   "item_seq": "197700120",
+   "item_name": "부루펜정200밀리그램(이부프로펜)",
+   "own_codes": [
+    "D000363"
+   ],
+   "taboo_partners": {}
+  },
+  "사리돈": {
+   "item_seq": "200610627",
+   "item_name": "사리돈에이정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "사리돈에이": {
+   "item_seq": "200610627",
+   "item_name": "사리돈에이정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "설트랄린": {
+   "item_seq": "200003086",
+   "item_name": "셀트라정50밀리그램(설트랄린염산염)",
+   "own_codes": [
+    "D000336"
+   ],
+   "taboo_partners": {}
+  },
+  "세티리진": {
+   "item_seq": "199700120",
+   "item_name": "세트린정(세티리진염산염)(수출명:ANTIRIZINtab)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "수마트립탄": {
+   "item_seq": "199604657",
+   "item_name": "이미그란정50밀리그램(수마트립탄숙신산염)",
+   "own_codes": [
+    "D000650"
+   ],
+   "taboo_partners": {
+    "D000171": 2,
+    "D000287": 2
+   }
+  },
+  "스카드": {
+   "item_seq": "201603342",
+   "item_name": "스카드비정(암로디핀베실산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "스틸녹스": {
+   "item_seq": "200700634",
+   "item_name": "스틸녹스정10밀리그램(졸피뎀타르타르산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "시네메트": {
+   "item_seq": "199201045",
+   "item_name": "퍼킨정25-100밀리그램(카르비도파,레보도파)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "시메티딘": {
+   "item_seq": "197800055",
+   "item_name": "에취투주(시메티딘)(수출명:CIMEMEDICOINJ.200mg,CIMETIDINEINJ.200mg)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "시프로바이": {
+   "item_seq": "199907067",
+   "item_name": "한국노바티스시프로바이점이현탁액",
+   "own_codes": [
+    "D000142"
+   ],
+   "taboo_partners": {}
+  },
+  "시프로플록사신": {
+   "item_seq": "198801052",
+   "item_name": "사이톱신정(시프로플록사신염산염)",
+   "own_codes": [
+    "D000142"
+   ],
+   "taboo_partners": {
+    "D000297": 3
+   }
+  },
+  "심바스타틴": {
+   "item_seq": "200200173",
+   "item_name": "심바로드정20밀리그램(심바스타틴)",
+   "own_codes": [
+    "D000027"
+   ],
+   "taboo_partners": {
+    "D000256": 0,
+    "D000373": 0
+   }
+  },
+  "쌍화탕": {
+   "item_seq": "197400574",
+   "item_name": "한풍쌍화탕엑스과립",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "쌍화탕액": {
+   "item_seq": "200705600",
+   "item_name": "익수쌍화탕액",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "써스펜": {
+   "item_seq": "199102142",
+   "item_name": "복합써스펜좌약",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "씬지로이드": {
+   "item_seq": "197400278",
+   "item_name": "씬지로이드정0.1밀리그램(레보티록신나트륨수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "씬지로이드정": {
+   "item_seq": "197400278",
+   "item_name": "씬지로이드정0.1밀리그램(레보티록신나트륨수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "씬지록신": {
+   "item_seq": "200301116",
+   "item_name": "씬지록신정100마이크로그램(레보티록신나트륨수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "아마릴": {
+   "item_seq": "199600863",
+   "item_name": "아마릴정1밀리그람(글리메피리드)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "아마릴정": {
+   "item_seq": "199600863",
+   "item_name": "아마릴정1밀리그람(글리메피리드)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "아모디핀": {
+   "item_seq": "200402637",
+   "item_name": "아모디핀정5밀리그램(암로디핀캄실산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "아모디핀정": {
+   "item_seq": "200402637",
+   "item_name": "아모디핀정5밀리그램(암로디핀캄실산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "아세트아미노펜": {
+   "item_seq": "198901273",
+   "item_name": "유니온아세트아미노펜정500밀리그람(수출용)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "아스피린": {
+   "item_seq": "199703010",
+   "item_name": "초당아스피린장용정100mg(아스피린)",
+   "own_codes": [
+    "D000452"
+   ],
+   "taboo_partners": {}
+  },
+  "아스피린정": {
+   "item_seq": "200008591",
+   "item_name": "바이엘아스피린정500밀리그람",
+   "own_codes": [
+    "D000452"
+   ],
+   "taboo_partners": {}
+  },
+  "아스피린프로텍트": {
+   "item_seq": "200108429",
+   "item_name": "아스피린프로텍트정100밀리그람",
+   "own_codes": [
+    "D000452"
+   ],
+   "taboo_partners": {}
+  },
+  "아타칸": {
+   "item_seq": "199800723",
+   "item_name": "아타칸정16밀리그램(칸데사르탄실렉세틸)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "아토르바스타틴": {
+   "item_seq": "200410085",
+   "item_name": "리피토정20밀리그램(아토르바스타틴칼슘삼수화물)",
+   "own_codes": [
+    "D000455"
+   ],
+   "taboo_partners": {}
+  },
+  "아티반": {
+   "item_seq": "197900543",
+   "item_name": "아티반정0.5밀리그람(로라제팜)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "악토넬": {
+   "item_seq": "200200772",
+   "item_name": "악토넬정35밀리그람(리세드론산나트륨)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "알레그라": {
+   "item_seq": "199801016",
+   "item_name": "알레그라정120밀리그람(펙소페나딘염산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "알레그라정": {
+   "item_seq": "199801016",
+   "item_name": "알레그라정120밀리그람(펙소페나딘염산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "알렌드로네이트": {
+   "item_seq": "201403317",
+   "item_name": "대웅알렌드로네이트디정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "알마겔": {
+   "item_seq": "198400278",
+   "item_name": "알마겔현탁액(알마게이트)(수출명:유만겔현탁액)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "알비스": {
+   "item_seq": "200401505",
+   "item_name": "알비스타연질캡슐(수출용)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "알프라졸람": {
+   "item_seq": "198702202",
+   "item_name": "알프람정0.5밀리그램(알프라졸람)",
+   "own_codes": [
+    "D000660"
+   ],
+   "taboo_partners": {}
+  },
+  "암로디핀": {
+   "item_seq": "200400113",
+   "item_name": "애니디핀정(암로디핀말레산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "애니디핀": {
+   "item_seq": "200400113",
+   "item_name": "애니디핀정(암로디핀말레산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "야스민": {
+   "item_seq": "200801550",
+   "item_name": "야스민정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "야즈": {
+   "item_seq": "200807400",
+   "item_name": "야즈정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "어린이타이레놀": {
+   "item_seq": "202005623",
+   "item_name": "어린이타이레놀산160밀리그램(아세트아미노펜)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "에리트로마이신": {
+   "item_seq": "200704461",
+   "item_name": "에리시스정(에리트로마이신스티노프레이트)(수출용)",
+   "own_codes": [
+    "D000256"
+   ],
+   "taboo_partners": {
+    "D000027": 0
+   }
+  },
+  "에소메졸": {
+   "item_seq": "200711655",
+   "item_name": "에소메졸캡슐40밀리그램(에스오메프라졸스트론튬사수화물)",
+   "own_codes": [
+    "D000153"
+   ],
+   "taboo_partners": {}
+  },
+  "에스시탈로프람": {
+   "item_seq": "200410512",
+   "item_name": "렉사프로정5밀리그람(에스시탈로프람옥살산염)",
+   "own_codes": [
+    "D000035"
+   ],
+   "taboo_partners": {
+    "D000297": 3
+   }
+  },
+  "에스오메프라졸": {
+   "item_seq": "200009026",
+   "item_name": "넥시움정40밀리그램(에스오메프라졸마그네슘)",
+   "own_codes": [
+    "D000153"
+   ],
+   "taboo_partners": {}
+  },
+  "오구멘틴": {
+   "item_seq": "198500834",
+   "item_name": "오구멘틴정375밀리그램(아목시실린·클라불란산칼륨(2:1))",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "오구멘틴시럽": {
+   "item_seq": "198700829",
+   "item_name": "오구멘틴시럽156.25mg/5ml(아목시실린`클라불란산칼륨)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "오구멘틴정": {
+   "item_seq": "198500834",
+   "item_name": "오구멘틴정375밀리그램(아목시실린·클라불란산칼륨(2:1))",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "오로디핀": {
+   "item_seq": "200500253",
+   "item_name": "오로디핀정(암로디핀오로트산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "오메프라졸": {
+   "item_seq": "199200236",
+   "item_name": "오엠피정20밀리그램(오메프라졸)",
+   "own_codes": [
+    "D000469"
+   ],
+   "taboo_partners": {}
+  },
+  "와파린": {
+   "item_seq": "200502107",
+   "item_name": "쿠파린정5밀리그램(와파린나트륨)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "와파린나트륨": {
+   "item_seq": "200502107",
+   "item_name": "쿠파린정5밀리그램(와파린나트륨)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "유니필": {
+   "item_seq": "199800976",
+   "item_name": "테올란비서방캡슐200밀리그램(테오필린)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "은교산": {
+   "item_seq": "200000172",
+   "item_name": "한풍은교산엑스과립",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "은교산연조엑스": {
+   "item_seq": "200400633",
+   "item_name": "애니렉신정(은교산연조엑스)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "이미그란": {
+   "item_seq": "199604657",
+   "item_name": "이미그란정50밀리그램(수마트립탄숙신산염)",
+   "own_codes": [
+    "D000650"
+   ],
+   "taboo_partners": {
+    "D000171": 2,
+    "D000287": 2
+   }
+  },
+  "이부프로펜": {
+   "item_seq": "197700120",
+   "item_name": "부루펜정200밀리그램(이부프로펜)",
+   "own_codes": [
+    "D000363"
+   ],
+   "taboo_partners": {}
+  },
+  "이지엔": {
+   "item_seq": "200400463",
+   "item_name": "이지엔6애니연질캡슐(이부프로펜)",
+   "own_codes": [
+    "D000363"
+   ],
+   "taboo_partners": {}
+  },
+  "이지엔6스트롱": {
+   "item_seq": "201601056",
+   "item_name": "이지엔6스트롱연질캡슐(나프록센)",
+   "own_codes": [
+    "D000982"
+   ],
+   "taboo_partners": {}
+  },
+  "이지엔6스트롱연질캡슐": {
+   "item_seq": "201601056",
+   "item_name": "이지엔6스트롱연질캡슐(나프록센)",
+   "own_codes": [
+    "D000982"
+   ],
+   "taboo_partners": {}
+  },
+  "이지엔6애니": {
+   "item_seq": "200400463",
+   "item_name": "이지엔6애니연질캡슐(이부프로펜)",
+   "own_codes": [
+    "D000363"
+   ],
+   "taboo_partners": {}
+  },
+  "이지엔6애니연질캡슐": {
+   "item_seq": "200400463",
+   "item_name": "이지엔6애니연질캡슐(이부프로펜)",
+   "own_codes": [
+    "D000363"
+   ],
+   "taboo_partners": {}
+  },
+  "이지엔6에이스": {
+   "item_seq": "201802994",
+   "item_name": "이지엔6에이스연질캡슐(아세트아미노펜)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "이지엔6에이스연질캡슐": {
+   "item_seq": "201802994",
+   "item_name": "이지엔6에이스연질캡슐(아세트아미노펜)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "이지엔6이브": {
+   "item_seq": "201301591",
+   "item_name": "이지엔6이브연질캡슐",
+   "own_codes": [
+    "D000363"
+   ],
+   "taboo_partners": {}
+  },
+  "이지엔6이브연질캡슐": {
+   "item_seq": "201301591",
+   "item_name": "이지엔6이브연질캡슐",
+   "own_codes": [
+    "D000363"
+   ],
+   "taboo_partners": {}
+  },
+  "이지엔6프로": {
+   "item_seq": "200400485",
+   "item_name": "이지엔6프로연질캡슐(덱시부프로펜)(수출명:DAUFENSoftCapsule,SPEEDFEN)",
+   "own_codes": [
+    "D000086"
+   ],
+   "taboo_partners": {}
+  },
+  "이지엔6프로연질캡슐": {
+   "item_seq": "200400485",
+   "item_name": "이지엔6프로연질캡슐(덱시부프로펜)(수출명:DAUFENSoftCapsule,SPEEDFEN)",
+   "own_codes": [
+    "D000086"
+   ],
+   "taboo_partners": {}
+  },
+  "이토프리드": {
+   "item_seq": "199600267",
+   "item_name": "가나칸정50밀리그램(이토프리드염산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "자낙스": {
+   "item_seq": "200410869",
+   "item_name": "자낙스정0.25밀리그램(알프라졸람)",
+   "own_codes": [
+    "D000660"
+   ],
+   "taboo_partners": {}
+  },
+  "자누비아": {
+   "item_seq": "200710758",
+   "item_name": "자누비아정50밀리그램(시타글립틴인산염수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "자누비아정": {
+   "item_seq": "200710758",
+   "item_name": "자누비아정50밀리그램(시타글립틴인산염수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "조믹": {
+   "item_seq": "199907046",
+   "item_name": "조믹정2.5밀리그램(졸미트립탄)",
+   "own_codes": [
+    "D000171"
+   ],
+   "taboo_partners": {
+    "D000287": 2,
+    "D000650": 2
+   }
+  },
+  "조코": {
+   "item_seq": "200404196",
+   "item_name": "조코나정40밀리그람(심바스타틴)",
+   "own_codes": [
+    "D000027"
+   ],
+   "taboo_partners": {
+    "D000256": 0,
+    "D000373": 0
+   }
+  },
+  "조피클론": {
+   "item_seq": "201902863",
+   "item_name": "조피스타정1밀리그램(에스조피클론)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "졸로푸트": {
+   "item_seq": "200511068",
+   "item_name": "졸로푸트정50밀리그람(설트랄린염산염)",
+   "own_codes": [
+    "D000336"
+   ],
+   "taboo_partners": {}
+  },
+  "졸미트립탄": {
+   "item_seq": "199907046",
+   "item_name": "조믹정2.5밀리그램(졸미트립탄)",
+   "own_codes": [
+    "D000171"
+   ],
+   "taboo_partners": {
+    "D000287": 2,
+    "D000650": 2
+   }
+  },
+  "졸피뎀": {
+   "item_seq": "200410861",
+   "item_name": "졸피드정10밀리그램(졸피뎀타르타르산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "졸피드": {
+   "item_seq": "200410861",
+   "item_name": "졸피드정10밀리그램(졸피뎀타르타르산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "지르텍": {
+   "item_seq": "200610765",
+   "item_name": "지르텍정(세티리진염산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "지르텍정": {
+   "item_seq": "200610765",
+   "item_name": "지르텍정(세티리진염산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "천식약": {
+   "item_seq": "199800976",
+   "item_name": "테올란비서방캡슐200밀리그램(테오필린)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "칸데사르탄": {
+   "item_seq": "199800723",
+   "item_name": "아타칸정16밀리그램(칸데사르탄실렉세틸)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "코자": {
+   "item_seq": "200500820",
+   "item_name": "코자살탄정50mg(로사르탄칼륨)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "코자정": {
+   "item_seq": "200600128",
+   "item_name": "바이코자정(로사르탄칼륨)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "쿠마딘": {
+   "item_seq": "198601051",
+   "item_name": "대화와르파린나트륨정5밀리그람(수출명:COUFARIN)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "크라비트": {
+   "item_seq": "199400461",
+   "item_name": "제일크라비트정(레보플록사신)",
+   "own_codes": [
+    "D000793"
+   ],
+   "taboo_partners": {
+    "D000297": 3
+   }
+  },
+  "크라비트정": {
+   "item_seq": "199400461",
+   "item_name": "제일크라비트정(레보플록사신)",
+   "own_codes": [
+    "D000793"
+   ],
+   "taboo_partners": {
+    "D000297": 3
+   }
+  },
+  "크레스토": {
+   "item_seq": "200210097",
+   "item_name": "크레스토정10밀리그램(로수바스타틴칼슘)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "크레스토정": {
+   "item_seq": "200210097",
+   "item_name": "크레스토정10밀리그램(로수바스타틴칼슘)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "클라리틴": {
+   "item_seq": "200905692",
+   "item_name": "클라리틴정(로라타딘)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "클래리스로마이신": {
+   "item_seq": "200605342",
+   "item_name": "클래리스로마이신정200밀리그람[산도즈](수출용)",
+   "own_codes": [
+    "D000373"
+   ],
+   "taboo_partners": {
+    "D000027": 0,
+    "D000297": 1
+   }
+  },
+  "클래리트로마이신": {
+   "item_seq": "199500174",
+   "item_name": "이연클래리트로마이신정",
+   "own_codes": [
+    "D000373"
+   ],
+   "taboo_partners": {
+    "D000027": 0,
+    "D000297": 1
+   }
+  },
+  "클로나제팜": {
+   "item_seq": "200610884",
+   "item_name": "리보트릴정(클로나제팜)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "타이레놀": {
+   "item_seq": "202005623",
+   "item_name": "어린이타이레놀산160밀리그램(아세트아미노펜)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "타이레놀8시간이알서방정": {
+   "item_seq": "202200407",
+   "item_name": "타이레놀8시간이알서방정(아세트아미노펜)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "타이레놀정": {
+   "item_seq": "202106092",
+   "item_name": "타이레놀정500밀리그람(아세트아미노펜)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "탁센": {
+   "item_seq": "200710782",
+   "item_name": "탁센연질캡슐(나프록센)",
+   "own_codes": [
+    "D000982"
+   ],
+   "taboo_partners": {}
+  },
+  "탁센연질캡슐": {
+   "item_seq": "200710782",
+   "item_name": "탁센연질캡슐(나프록센)",
+   "own_codes": [
+    "D000982"
+   ],
+   "taboo_partners": {}
+  },
+  "탁센이브": {
+   "item_seq": "201801089",
+   "item_name": "탁센이브연질캡슐",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "테라플루": {
+   "item_seq": "200807251",
+   "item_name": "테라플루데이타임건조시럽",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "테라플루나이트타임": {
+   "item_seq": "200807357",
+   "item_name": "테라플루나이트타임건조시럽",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "테오둘": {
+   "item_seq": "199800976",
+   "item_name": "테올란비서방캡슐200밀리그램(테오필린)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "테오필린": {
+   "item_seq": "198601434",
+   "item_name": "솔르핀정(디에틸아미노에틸테오필린염산염)(수출용)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "텔미사르탄": {
+   "item_seq": "199907012",
+   "item_name": "미카르디스정40밀리그램(텔미사르탄)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "파록세틴": {
+   "item_seq": "199301007",
+   "item_name": "한독세로자트정20밀리그램(파록세틴염산염수화물)",
+   "own_codes": [
+    "D000353"
+   ],
+   "taboo_partners": {}
+  },
+  "파리에트": {
+   "item_seq": "200004370",
+   "item_name": "파리에트정10밀리그람(라베프라졸나트륨)",
+   "own_codes": [
+    "D000204"
+   ],
+   "taboo_partners": {}
+  },
+  "파모티딘": {
+   "item_seq": "198600114",
+   "item_name": "동아가스터정20밀리그램(파모티딘)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "파킨슨약": {
+   "item_seq": "199201045",
+   "item_name": "퍼킨정25-100밀리그램(카르비도파,레보도파)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "팍실": {
+   "item_seq": "200409980",
+   "item_name": "팍실CR정12.5밀리그램(파록세틴염산염수화물)",
+   "own_codes": [
+    "D000353"
+   ],
+   "taboo_partners": {}
+  },
+  "판콜": {
+   "item_seq": "196800036",
+   "item_name": "판콜에이내복액",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "판콜에이": {
+   "item_seq": "196800036",
+   "item_name": "판콜에이내복액",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "판콜에이내복액": {
+   "item_seq": "196800036",
+   "item_name": "판콜에이내복액",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "판토프라졸": {
+   "item_seq": "199906907",
+   "item_name": "판토록주사(판토프라졸나트륨세스키히드레이트)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "판피린": {
+   "item_seq": "199400202",
+   "item_name": "판피린티정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "판피린큐": {
+   "item_seq": "200700547",
+   "item_name": "판피린큐액",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "판피린큐액": {
+   "item_seq": "200700547",
+   "item_name": "판피린큐액",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "퍼킨": {
+   "item_seq": "199201045",
+   "item_name": "퍼킨정25-100밀리그램(카르비도파,레보도파)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "펙소페나딘": {
+   "item_seq": "199801016",
+   "item_name": "알레그라정120밀리그람(펙소페나딘염산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "펜잘": {
+   "item_seq": "200810700",
+   "item_name": "펜잘큐정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "펜잘큐": {
+   "item_seq": "200810700",
+   "item_name": "펜잘큐정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "펜잘큐정": {
+   "item_seq": "200810700",
+   "item_name": "펜잘큐정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "포사맥스": {
+   "item_seq": "200009061",
+   "item_name": "포사맥스70밀리그램정(알렌드론산나트륨수화물)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "플루옥세틴": {
+   "item_seq": "199701295",
+   "item_name": "푸록틴캡슐20밀리그램(플루옥세틴염산염)",
+   "own_codes": [
+    "D000516"
+   ],
+   "taboo_partners": {}
+  },
+  "항생제-마크로라이드": {
+   "item_seq": "199500174",
+   "item_name": "이연클래리트로마이신정",
+   "own_codes": [
+    "D000373"
+   ],
+   "taboo_partners": {
+    "D000027": 0,
+    "D000297": 1
+   }
+  },
+  "항응고제": {
+   "item_seq": "198601051",
+   "item_name": "대화와르파린나트륨정5밀리그람(수출명:COUFARIN)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "해열진통제": {
+   "item_seq": "196800036",
+   "item_name": "판콜에이내복액",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "혈압약-칼슘채널차단제(CCB)": {
+   "item_seq": "200400113",
+   "item_name": "애니디핀정(암로디핀말레산염)",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "훼스탈": {
+   "item_seq": "199801026",
+   "item_name": "훼스탈플러스정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "훼스탈골드": {
+   "item_seq": "199900926",
+   "item_name": "훼스탈골드정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "훼스탈플러스": {
+   "item_seq": "199801026",
+   "item_name": "훼스탈플러스정",
+   "own_codes": [],
+   "taboo_partners": {}
+  },
+  "히드로클로로티아지드": {
+   "item_seq": "196000008",
+   "item_name": "다이크로짇정(히드로클로로티아지드)",
+   "own_codes": [],
+   "taboo_partners": {}
+  }
+ }
+}

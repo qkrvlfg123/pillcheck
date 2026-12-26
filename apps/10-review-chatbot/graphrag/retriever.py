@@ -10,12 +10,14 @@
                   조합이 정해지지 않았으므로 종합 위험도는 없습니다.
 
 use_dur=True 면 식약처 DUR 병용금기를 실시간으로 조회해 근거에 더합니다(서비스키와 네트워크 필요).
+use_dur="saved" 면 미리 받아 둔 저장본(dur_snapshot.py)으로 확인합니다. 웹 화면이 이 방식을 씁니다.
 DUR 금기가 나오면 자체 규칙에 없는 조합이어도 위험도를 "높음"으로 올립니다. 엔진의 등급은 자체 규칙만
 반영하므로, 그대로 두면 금기를 안내하면서 위험도는 "낮음"으로 표시되기 때문입니다.
 """
 
 from itertools import combinations
 
+from . import dur_snapshot
 from .graph import add_product, advisor, build_graph, drug_node_id, engine
 
 _TO_CLASS = ("함유", "소속", "분류")
@@ -97,11 +99,14 @@ def _elderly(g, drugs):
         yield _node_evidence(g, rule, "노인주의", names, [", ".join(names), g.nodes[rule]["name"]])
 
 
-def _dur_evidence(g, result, drugs):
+def _dur_evidence(g, result, drugs, saved):
     """식약처 DUR 병용금기를 조회해 (상태, 근거 목록)으로 돌려줍니다."""
-    dur = engine.augment_with_dur(result, with_cautions=False)["dur"]
+    if saved:
+        dur = dur_snapshot.check(result["resolved"])
+    else:
+        dur = engine.augment_with_dur(result, with_cautions=False)["dur"]
     if not dur["available"]:
-        return {"available": False, "not_found": []}, []
+        return {"available": False, "not_found": [], "as_of": None}, []
     name_of = {d["약물군"]: drug["name"] for (_, d), drug in zip(result["resolved"], drugs)}
     evidence = []
     for hit in dur["combination_taboo"]:
@@ -114,7 +119,8 @@ def _dur_evidence(g, result, drugs):
             "mechanism": "", "usage_note": "", "evidence_level": "강", "verified": None,
             "sources": [_source(g, "출처:MFDS_DUR_API")], "path": [a, "식약처 DUR 병용금기", b],
         })
-    return {"available": True, "not_found": [name_of[x] for x in dur["unresolved"]]}, evidence
+    return {"available": True, "not_found": [name_of[x] for x in dur["unresolved"]],
+            "as_of": dur.get("as_of")}, evidence
 
 
 def _raise_risk(risk, n_taboo):
@@ -163,7 +169,7 @@ def retrieve_drugs(names, age=None, use_dur=False):
     risk = None if single or not drugs else result["overall_risk"]
     dur = None
     if use_dur and len(drugs) >= 2:
-        dur, taboo = _dur_evidence(g, result, drugs)
+        dur, taboo = _dur_evidence(g, result, drugs, saved=use_dur == "saved")
         if taboo:
             evidence = taboo + evidence
             risk = _raise_risk(risk, len(taboo))

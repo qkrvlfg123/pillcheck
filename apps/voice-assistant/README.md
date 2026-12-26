@@ -51,7 +51,8 @@ uvicorn app.main:app --reload
 > 엔진은 `apps/10-review-chatbot` 원본을 배포 편의상 `api/_bundle/`에 번들한 사본.
 > Vercel 함수가 Root Directory 바깥 파일을 번들하지 못해 복사했으며, 원본이 바뀌면
 > 다시 복사해야 합니다. 이유와 재복사 명령은 `api/chat.py` 상단 주석에 있습니다.
-> 번들에는 DUR 클라이언트(`shared/dur_client/`)도 들어 있지만 이 함수는 `use_dur` 없이 엔진을 호출하므로 식약처 DUR을 조회하지 않습니다.
+> 약 질문에는 GraphRAG(`api/_bundle/graphrag/`)로 답합니다. 식약처 DUR 병용금기는 실시간으로 조회하지 않고 미리 받아 둔 저장본으로 확인하며, 화면에 받은 날짜를 적습니다.
+> 환경변수 `GEMINI_API_KEY`가 있으면 Gemini가 찾은 근거만 보고 설명을 쓰고, 없으면 규칙 문구를 그대로 보여 줍니다. Gemini에는 약 이름과 근거만 보내고 질문 문장과 나이는 보내지 않습니다.
 > 리뷰 RAG는 키가 없어 기존 폴백 문구를 그대로 돌려줍니다(약물 상담은 키 없이 동작).
 
 ### 브라우저
@@ -67,7 +68,7 @@ uvicorn app.main:app --reload
 | 음성 인식 | Web Speech API의 `SpeechRecognition` / `webkitSpeechRecognition` (`ko-KR`) |
 | 음성 합성 | Web Speech API의 `speechSynthesis` (`ko-KR`) |
 | 백엔드 | `apps/10-review-chatbot`의 `POST /chat`. Vercel 배포본은 `api/chat.py` |
-| 필요한 키 | 불필요 (로컬에서는 10 챗봇 서버가 떠 있어야 합니다) |
+| 필요한 키 | 불필요. `GEMINI_API_KEY`는 선택 (로컬에서는 10 챗봇 서버가 떠 있어야 합니다) |
 
 ## 주의사항
 
@@ -76,6 +77,6 @@ uvicorn app.main:app --reload
 - 음성 답변은 요약본. 위험도와 주요 내용만 읽어 주므로, 자세한 근거는 화면의 전문이나
   웹 채팅 화면(http://localhost:8000)에서 확인해야 합니다.
 - 음성 인식은 약 이름을 잘못 알아들을 수 있습니다. 화면에 표시된 인식 결과가 맞는지 확인해야 합니다.
-- 판정 근거는 직접 구축한 규칙 데이터(`LOCAL_RULES`)이며 식약처 DUR 공식 판정이 아닙니다.
-  음성 화면이 쓰는 `/chat` 경로는 DUR 보강(`use_dur`)을 쓰지 않습니다. 실제 복약 판단에 사용하지 말 것.
+- 판정 근거는 직접 구축한 규칙 데이터와 미리 받아 둔 식약처 DUR 병용금기입니다. 저장본을 받은 뒤 바뀐
+  금기는 반영되지 않습니다. 실제 복약 판단에 사용하지 말 것.
 - 음성은 주변에 들립니다. 복용 중인 약은 민감한 개인정보이니 공공장소에서는 주의할 것.

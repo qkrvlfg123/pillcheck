@@ -20,11 +20,11 @@ import urllib.error
 import urllib.request
 
 from .graph import advisor, engine
-from .retriever import retrieve
+from .retriever import retrieve, retrieve_drugs
 
 MODEL = os.getenv("GRAPHRAG_MODEL") or "gemini-3.5-flash-lite"
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
-TIMEOUT_SEC = 30
+TIMEOUT_SEC = 10          # 보통 1초 안팎. 늦으면 규칙 문구로 답합니다
 
 DISCLAIMER = "이 안내는 참고용이에요. 약을 바꾸거나 끊기 전에 의사·약사와 상의하세요."
 SEVERITY = {**engine.SEVERITY_LABEL, None: "주의"}
@@ -166,21 +166,29 @@ def _from_rules(found):
     return {"summary": "", "points": [{"evidence_id": i, "text": t} for i, t in texts.items()]}
 
 
+_passed = {}       # 검사를 통과한 설명. 같은 질문에 LLM을 다시 부르지 않습니다(무료 키의 분당 한도 때문)
+
+
 def explain(found, llm=None):
     """근거를 설명으로 바꿉니다. (설명, "llm" 또는 "rules", LLM을 쓰지 않은 이유들)"""
     if llm is None:
         if not llm_available():
             return _from_rules(found), "rules", ["GEMINI_API_KEY 없음"]
         llm = call_gemini
-    ids, reasons = [e["id"] for e in found["evidence"]], []
+    ids, reasons, prompt = [e["id"] for e in found["evidence"]], [], _prompt(found)
+    cached = _passed.get(prompt) if llm is call_gemini else None
+    if cached:
+        return cached, "llm", []
     for _ in range(2):
         try:
-            answer = llm(_prompt(found), ids)
+            answer = llm(prompt, ids)
         except LLMError as e:
             reasons.append(str(e))
             continue
         problems = check_grounding(answer, found)
         if not problems:
+            if llm is call_gemini and len(_passed) < 500:
+                _passed[prompt] = answer
             return answer, "llm", reasons
         reasons += problems
     return _from_rules(found), "rules", reasons
@@ -194,7 +202,9 @@ def _render(found, explanation):
     if found["dur"]:
         if not found["dur"]["available"]:
             lines.append("식약처 DUR은 조회하지 못해 자체 규칙으로만 확인했어요.")
-        elif found["dur"]["not_found"]:
+        elif found["dur"]["as_of"]:
+            lines.append(f"식약처 DUR 병용금기도 확인했어요({found['dur']['as_of']}에 받은 자료).")
+        if found["dur"]["not_found"]:
             lines.append(f"식약처 DUR에서 찾지 못한 약: {', '.join(found['dur']['not_found'])}")
     if found["risk"]:
         lines.append(f"\n[위험도] {found['risk']['level']}")
@@ -221,14 +231,22 @@ def _render(found, explanation):
 
 def answer(question, age=None, use_dur=False, llm=None):
     """질문 하나에 대한 GraphRAG 답변."""
-    found = retrieve(question, age=age, use_dur=use_dur)
+    return _answer(retrieve(question, age=age, use_dur=use_dur), llm)
+
+
+def answer_names(names, age=None, use_dur=False, llm=None):
+    """약 이름 목록에 대한 GraphRAG 답변."""
+    return _answer(retrieve_drugs(names, age=age, use_dur=use_dur), llm)
+
+
+def _answer(found, llm):
     out = {"type": "graph", "drugs": found["drugs"], "risk": found["risk"], "evidence": found["evidence"],
-           "dur": found["dur"]}
+           "unresolved": found["unresolved"], "dur": found["dur"]}
     if not found["drugs"]:
-        return {**out, "written_by": "rules", "fallback_reasons": [],
+        return {**out, "written_by": "rules", "fallback_reasons": [], "explanation": None,
                 "answer": "어떤 약인지 찾지 못했어요. 약 봉지에 적힌 이름으로 다시 알려 주세요."}
     explanation, written_by, reasons = None, "rules", []
     if found["evidence"]:
         explanation, written_by, reasons = explain(found, llm)
-    return {**out, "written_by": written_by, "fallback_reasons": reasons,
+    return {**out, "written_by": written_by, "fallback_reasons": reasons, "explanation": explanation,
             "answer": _render(found, explanation)}

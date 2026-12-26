@@ -221,6 +221,11 @@ def test_deploy_bundles_match_source():
     assert filecmp.cmp(os.path.join(ROOT, "apps", "10-review-chatbot", "app", "drug_advisor.py"),
                        os.path.join(ROOT, "apps", "voice-assistant", "api", "_bundle", "app", "drug_advisor.py"),
                        shallow=False)
+    graphrag = os.path.join(ROOT, "apps", "10-review-chatbot", "graphrag")
+    for f in ["__init__.py", "graph.py", "retriever.py", "answerer.py", "chat.py",
+              "dur_snapshot.py", "dur_snapshot.json"]:
+        bundle = os.path.join(ROOT, "apps", "voice-assistant", "api", "_bundle", "graphrag", f)
+        assert filecmp.cmp(os.path.join(graphrag, f), bundle, shallow=False), f
 
 
 def test_every_rule_points_to_existing_drugs():

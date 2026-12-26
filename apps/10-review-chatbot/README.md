@@ -33,7 +33,7 @@
 - DUR 병용금기는 절대 금기만 등재하므로 자체 규칙 판정(4축)을 대체하지 않고 덧붙이기만 합니다.
 - 서버에 키(`DUR_SERVICE_KEY`)가 없거나 조회에 실패하면 `dur.available`이 `false`로만 표시되고 자체 규칙 결과는 그대로 반환됩니다. 이때 `mode`는 `LOCAL_RULES`.
 - 서비스키는 서버에서만 쓰이고 응답에 포함되지 않습니다. `GET /dur-status`는 키가 있는지 여부(`dur_available`)와 조회 캐시 현황(`lookup_cache`: 보관 수·적중·누락·TTL·동시 조회 수)만 알려 줍니다.
-- 웹 채팅 화면의 약 고르기에는 서버에 키가 있을 때만 "식약처 DUR 공식 데이터로 확인" 체크박스가 표시됩니다.
+- 웹 채팅 화면과 음성 비서는 실시간 조회 대신 아래 GraphRAG의 DUR 저장본을 씁니다.
 - `POST /chat`(채팅 문장 입력, 음성 화면)은 `use_dur`를 쓰지 않아 항상 자체 규칙으로만 판정합니다.
 - DUR 조회는 외부 API 호출이라 첫 조회가 수 초 걸립니다. 품목코드 단위 조회 결과는 프로세스 안 TTL 캐시(기본 24시간, `DUR_CACHE_TTL`)에 남고 주의 유형·약별 조회는 병렬로 보냅니다(동시 조회 수 `DUR_MAX_WORKERS`, 기본 4).
 - 지연 실측(2026-12-02, 두 약 기준 3조합 합계): 첫 조회 49.2초 → 25.2초, 같은 입력 반복 43.5초 → 4.1초(반복 조회의 외부 호출 29회 → 0회) (기록).
@@ -65,6 +65,8 @@ python -m graphrag.ontology pillcheck.ttl    # 검사하고 RDF 파일로 저장
 
 - `GEMINI_API_KEY`가 있으면 LLM이 설명합니다(추가 설치 없음). 없거나 실패하면 규칙의 안내 문구를 그대로 씁니다. 응답의 `written_by`가 `llm`인지 `rules`인지로 구분합니다.
 - `use_dur: true`(명령줄은 `--dur`)이면 식약처 DUR 병용금기를 조회해 근거에 더합니다. `DUR_SERVICE_KEY`가 필요하고, 없거나 실패하면 자체 규칙으로만 확인했다고 답변에 적습니다. DUR 금기가 있으면 위험도는 "높음"입니다. 노인주의·임부금기 같은 품목 단위 주의는 여기서 조회하지 않습니다.
+- 웹 채팅 화면과 음성 비서(`/chat`)도 GraphRAG로 답합니다(`graphrag/chat.py`). 실시간 조회는 25초에서 2분 넘게 걸리고 자주 끊겨서, 앱이 알아듣는 약 이름 244개의 DUR 병용금기를 미리 받아 `graphrag/dur_snapshot.json`에 저장해 두고 씁니다. 화면에 받은 날짜를 적습니다. 32개(종합감기약, 카페인정, 약물군 이름 등)는 허가정보에서 찾지 못해 DUR로 확인하지 못하며, 이 경우 화면에 알립니다. 대표 조합 8건에서 저장본의 금기는 녹음한 실시간 조회와 같습니다 (코드, `python tests/test_graphrag.py` 실행).
+- 저장본은 자동으로 갱신되지 않습니다. `python -m graphrag.dur_snapshot`으로 다시 받습니다(`DUR_SERVICE_KEY` 필요).
 - 모델은 `gemini-3.5-flash-lite`(`GRAPHRAG_MODEL`로 변경). `gemini-3.6-flash`는 시험 때 응답이 없거나 18초가 걸려 쓰지 않았습니다 (기록).
 - 실제 호출 시험(2026-12-26): 규칙 23건의 약물군 쌍과 제품 질문 7개, 모두 30개. 받은 설명 33번이 모두 근거 검사를 통과했고 응답은 대부분 1초 안팎이었습니다. 무료 키의 분당 한도(HTTP 429)에 걸린 질문은 규칙 문구로 답했고, 다시 물었을 때 LLM 설명이 나왔습니다 (기록).
 - 질문 원문과 나이는 Gemini에 보내지 않습니다. 약 이름과 찾은 근거만 보냅니다.
@@ -115,7 +117,7 @@ http://localhost:8000 (음성 화면은 http://localhost:8000/voice)
 
 1. [data.go.kr](https://www.data.go.kr)에서 DUR품목정보(`DURPrdlstInfoService03`, 15059486)와 의약품 제품 허가정보(`DrugPrdtPrmsnInfoService08`, 15095677)를 활용 신청 (무료, 개발계정 자동승인)
 2. `.env.example`을 `.env`로 복사하고 `DUR_SERVICE_KEY`에 발급받은 키를 입력
-3. `/drug-check`에 `use_dur: true`를 보내거나, 웹 화면의 약 고르기에서 "식약처 DUR 공식 데이터로 확인"을 체크
+3. `/drug-check`에 `use_dur: true`를 전송
 
 DUR·허가정보 조회는 표준 라이브러리(`urllib`)로 하므로 추가 설치가 필요 없습니다. 키가 있으면 사전에 없는 제품명을 e약은요 API로 조회하는 경로(`shared/dur_client/edrug_api.py`)도 열리는데, 이 경로만 `requests`가 필요합니다(`pip install requests`). `requests`가 없으면 이 조회는 건너뜁니다.
 

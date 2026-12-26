@@ -37,6 +37,16 @@
 
     .disclaimer { font-size:13px; color:#999; text-align:center; margin-top:20px; }
     .error { color:var(--coral); font-size:15px; text-align:center; margin-top:12px; }
+    .g-sum { margin:10px 0 0; font-weight:600; }
+    .g-item { margin-top:10px; padding:12px 14px; background:var(--cream); border-radius:10px; }
+    .g-item b { display:block; }
+    .g-tag { display:inline-block; margin-right:6px; padding:1px 8px; border-radius:6px; background:#888; color:#fff; font-size:.8em; }
+    .g-tag.위험 { background:var(--coral); }
+    .g-tag.주의 { background:var(--amber); }
+    .g-path { margin-top:6px; color:var(--teal-deep); font-size:.85em; }
+    .g-src { margin-top:4px; color:#666; font-size:.85em; }
+    .g-src a { color:inherit; }
+    .g-foot { margin-top:12px; color:#666; font-size:.85em; }
   </style>
 </head>
 <body>
@@ -66,7 +76,8 @@
     </div>
 
     <p class="disclaimer">
-      진단·처방이 아닌 참고용 서비스입니다. 최종 판단은 의사·약사가 합니다.
+      진단·처방이 아닌 참고용 서비스입니다. 최종 판단은 의사·약사가 합니다.<br />
+      쉬운 설명을 쓰기 위해 약 이름을 Google Gemini로 보낼 수 있어요. 질문 문장은 Gemini로 보내지 않아요.
     </p>
   </div>
 
@@ -149,7 +160,8 @@
           spoken = "죄송해요, 잘 이해하지 못했어요.";
         }
 
-        addBubble(spoken, "bot", risk);
+        const bubble = addBubble(data.graph ? "" : spoken, "bot", risk);
+        if (data.graph) bubble.append(drugAnswer(data));
         lastBotText = spoken;
         speak(spoken);
       } catch (err) {
@@ -167,12 +179,52 @@
       if (data.risk_reasons && data.risk_reasons.length) {
         msg += data.risk_reasons[0] + " ";
       }
+      if (data.graph && data.graph.summary) msg += data.graph.summary + " ";
       if (data.risk === "높음" || data.risk === "보통") {
         msg += "자세한 내용은 화면을 확인하시고, 가까운 약국이나 병원에서 상담하세요.";
       } else {
         msg += "다만 참고용이니, 걱정되시면 약사와 상담하세요.";
       }
       return msg;
+    }
+
+    // ── 약 상담 답변 그리기 (index.html과 voice.html에 같은 코드) ──
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    }
+
+    function drugAnswer(data) {
+      const box = el("div");
+      const g = data.graph;
+      box.append(el("b", "", `종합 위험도: ${data.risk}`));
+      (data.risk_reasons || []).forEach((r) => box.append(el("div", "", "· " + r)));
+      if (g.summary) box.append(el("div", "g-sum", g.summary));
+      g.points.forEach((p) => {
+        const item = el("div", "g-item");
+        const title = el("b");
+        title.append(el("span", "g-tag " + p.severity, p.severity), p.title);
+        const src = el("div", "g-src", "출처: ");
+        p.sources.forEach((s, i) => {
+          const a = el("a", "", s.name);
+          a.href = s.url; a.target = "_blank"; a.rel = "noopener";
+          src.append(i ? ", " : "", a);
+        });
+        item.append(title, el("div", "", p.text), el("div", "g-path", "찾은 길: " + p.path.join(" → ")), src);
+        box.append(item);
+      });
+      const foot = [];
+      if (!g.points.length) foot.push("등록된 규칙에서 관련 내용을 찾지 못했어요. 안전하다는 뜻은 아니에요.");
+      if (g.dur && g.dur.available) foot.push(`식약처 DUR 병용금기도 확인했어요(${g.dur.as_of}에 받은 자료).`);
+      else foot.push("식약처 DUR은 확인하지 못해 자체 규칙으로만 확인했어요.");
+      if (g.dur && g.dur.not_found.length) foot.push("DUR에서 찾지 못한 약: " + g.dur.not_found.join(", "));
+      if (g.written_by === "llm") foot.push("설명은 AI가 위 근거만 보고 썼어요. 위험도는 규칙과 식약처 자료로 정해요.");
+      const note = data.report.split("\n\n[참고] ")[1];
+      if (note) foot.push(note);
+      foot.forEach((t) => box.append(el("div", "g-foot", t)));
+      return box;
     }
 
     // ── 음성 출력(TTS) ──

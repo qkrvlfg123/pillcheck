@@ -1,7 +1,8 @@
 {
   "functions": {
     "api/chat.py": {
-      "includeFiles": "api/_bundle/**"
+      "includeFiles": "api/_bundle/**",
+      "maxDuration": 30
     }
   },
   "rewrites": [

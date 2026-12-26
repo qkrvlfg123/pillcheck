@@ -81,26 +81,28 @@ def dur_profile(label, product_name=None, eng_ingredient=None, with_cautions=Tru
     return prof
 
 
-def check_interactions(drugs, with_cautions=True):
+def check_interactions(drugs, with_cautions=True, profile=None):
     """
     여러 약의 DUR 병용금기·주의를 판정.
     drugs: [{"label","product_name"?,"eng_ingredient"?}, ...]
+    profile: 약 하나를 조회하는 함수. 기본은 실시간 조회(dur_profile)이고, 저장본으로 판정할 때 바꿔 넣습니다.
     반환: {
       "profiles": [dur_profile ...],
       "combination_taboo": [{"a","b","reason","source":"식약처 DUR"}],
       "unresolved": [label ...],           # 허가정보에서 못 찾은 약
     }
     """
+    profile = profile or dur_profile
     # 약 하나하나의 조회는 서로 독립이라 병렬로 보냅니다. 입력 순서대로 결과를 거두므로
     # 판정 결과는 순차 조회와 같습니다. 동시 HTTP 수는 dur_api 의 세마포어가 묶습니다.
     if len(drugs) > 1 and _dur.MAX_WORKERS > 1:
         with ThreadPoolExecutor(max_workers=min(_dur.MAX_WORKERS, len(drugs))) as ex:
-            pending = [ex.submit(dur_profile, d["label"], d.get("product_name"),
+            pending = [ex.submit(profile, d["label"], d.get("product_name"),
                                  d.get("eng_ingredient"), with_cautions) for d in drugs]
             profiles = [f.result() for f in pending]
     else:
         profiles = [
-            dur_profile(d["label"], d.get("product_name"), d.get("eng_ingredient"), with_cautions)
+            profile(d["label"], d.get("product_name"), d.get("eng_ingredient"), with_cautions)
             for d in drugs
         ]
     unresolved = [p["label"] for p in profiles if not p["resolved"]]

@@ -17,7 +17,7 @@ os.environ.pop("GEMINI_API_KEY", None)
 os.environ.pop("DUR_SERVICE_KEY", None)
 
 import dur_replay                                   # noqa: E402
-from graphrag import answerer, retriever            # noqa: E402
+from graphrag import answerer, chat, dur_snapshot, retriever    # noqa: E402
 from graphrag.graph import advisor, build_graph, engine    # noqa: E402
 
 NAMES = sorted([d["drug_id"] for d in engine.DRUG_DICT]
@@ -141,6 +141,54 @@ def test_dur_without_key_is_reported():
     r = answerer.answer("와파린이랑 부루펜", use_dur=True)
     assert r["dur"]["available"] is False and "DUR은 조회하지 못해" in r["answer"]
     assert answerer.answer("와파린이랑 부루펜")["dur"] is None
+
+
+def test_saved_dur_matches_recorded_verdict():
+    """저장본(웹 화면이 쓰는 자료)의 금기 = 녹음한 실시간 조회의 금기. 네트워크는 쓰지 않습니다."""
+    def taboo(found):
+        return {(frozenset(e["drugs"]), e["message"]) for e in found["evidence"] if e["kind"] == "DUR 병용금기"}
+    with recorded_dur():
+        live = [taboo(retriever.retrieve_drugs(c, use_dur=True)) for c in dur_replay.CASES]
+    saved = [taboo(retriever.retrieve_drugs(c, use_dur="saved")) for c in dur_replay.CASES]
+    assert saved == live and any(saved)
+
+
+def test_saved_dur_covers_every_known_name():
+    """약 사전이 바뀌면 저장본도 다시 만들어야 합니다(python -m graphrag.dur_snapshot)."""
+    s = dur_snapshot.SNAPSHOT
+    assert set(s["profiles"]) | set(s["not_found"]) == set(dur_snapshot.known_names())
+
+
+# ---------------------------------------------------------------- 웹 화면 응답
+
+def test_web_answer_uses_saved_dur():
+    r = chat.answer_question("돔페리돈이랑 에스시탈로프람 같이 먹어도 돼?")
+    assert r["type"] == "drug" and r["risk"] == "높음"
+    assert r["graph"]["points"][0]["title"].endswith("(식약처 병용금기)")
+    assert r["graph"]["dur"]["as_of"] in r["report"]
+
+
+def test_web_answer_keeps_old_reply_without_a_pair():
+    for q in ["와파린 먹을 때 조심할 약", "이 약 부작용이 뭐예요"]:
+        assert chat.answer_question(q) == advisor.answer_drug_question(q), q
+
+
+def test_picked_drugs_are_never_dropped():
+    r = chat.answer_picked(["타이레놀", "없는약이름"])
+    assert r["risk"] == "판단 불가" and r["graph"]["unresolved"] == ["없는약이름"]
+    r = chat.answer_picked(["혈압약", "수면제"])
+    assert len(r["drugs"]) == 2 and "'혈압약, 수면제'" in r["report"]
+
+
+def test_web_answer_survives_graph_failure():
+    saved = chat.answer_names
+    try:
+        chat.answer_names = lambda *a, **k: 1 / 0
+        chat.traceback.print_exc, printer = lambda: None, chat.traceback.print_exc
+        q = "와파린이랑 부루펜 같이 먹어도 돼?"
+        assert chat.answer_question(q) == advisor.answer_drug_question(q)
+    finally:
+        chat.answer_names, chat.traceback.print_exc = saved, printer
 
 
 # ---------------------------------------------------------------- 설명

@@ -26,9 +26,10 @@ try:
 except Exception:
     pass
 
-from app.drug_advisor import is_drug_question, answer_drug_question
+from app.drug_advisor import is_drug_question
 from rag.rag_engine import answer_review_question, rag_available
 from graphrag.answerer import answer as answer_with_graph, llm_available
+from graphrag.chat import answer_picked, answer_question
 
 app = FastAPI(title="필체크 챗봇")
 
@@ -37,11 +38,14 @@ STATIC_DIR = os.path.join(HERE, "..", "static")
 
 
 class ChatRequest(BaseModel):
+    message: str = ""
+    age: int | None = None
+    drugs: list[str] | None = None     # 화면의 '약 고르기'로 담은 약. 있으면 message 대신 씀
+
+
+class GraphAskRequest(BaseModel):
     message: str
     age: int | None = None
-
-
-class GraphAskRequest(ChatRequest):
     use_dur: bool = False     # True면 식약처 DUR 병용금기도 근거에 더함
 
 
@@ -77,11 +81,13 @@ def health():
 @app.post("/chat")
 def chat(req: ChatRequest):
     """메시지를 받아 약물 상담 또는 리뷰 RAG로 라우팅."""
+    if req.drugs:
+        return answer_picked([d for d in req.drugs if str(d).strip()][:MAX_DRUGS], age=req.age)
     text = req.message.strip()
 
     # 약 이야기면 약물 상담, 아니면 리뷰 RAG
     if is_drug_question(text):
-        return answer_drug_question(text, age=req.age)
+        return answer_question(text, age=req.age)
     else:
         return answer_review_question(text)
 

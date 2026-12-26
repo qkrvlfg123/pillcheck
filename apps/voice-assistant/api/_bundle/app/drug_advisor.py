@@ -151,14 +151,19 @@ def answer_drug_question(text: str, age: int = None) -> dict:
             "risk": None,
         }
 
+    return answer_names(drugs, [w for w, _ in detail["colloquial"]], age=age)
+
+
+def answer_names(drugs, colloquial_words=(), age=None) -> dict:
+    """약 이름 목록의 검사 결과. colloquial_words: 대표 약으로 바꿔 넣은 일상어(안내 문구용)."""
     result = engine.check(drugs, age=age)
     report = engine.format_report(result)
     risk = result["overall_risk"]["level"]
 
     # 일상어로 잡힌 게 있으면 안내 문구 추가
     note = ""
-    if detail["colloquial"]:
-        colloq_words = ", ".join(w for w, _ in detail["colloquial"])
+    if colloquial_words:
+        colloq_words = ", ".join(colloquial_words)
         note = (
             f"\n\n[참고] '{colloq_words}'은(는) 종류가 여러 가지라 대표적인 약으로 "
             "대략 확인한 거예요. 정확히 하려면 약 봉지·처방전의 제품 이름을 "
@@ -171,5 +176,5 @@ def answer_drug_question(text: str, age: int = None) -> dict:
         "report": report + note,
         "risk": risk,
         "risk_reasons": result["overall_risk"]["reasons"],
-        "has_colloquial": bool(detail["colloquial"]),
+        "has_colloquial": bool(colloquial_words),
     }

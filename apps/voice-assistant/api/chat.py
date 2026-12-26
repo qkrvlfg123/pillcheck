@@ -29,8 +29,12 @@
 `__file__` 기준 상대경로로 잡기 때문에, 구조만 같으면 코드를 한 줄도 고치지
 않은 채 복사본을 그대로 쓸 수 있고 `diff`로 원본과의 어긋남을 바로 확인할 수 있습니다.
 
-DUR 클라이언트(`dur_client/`)도 번들에 들어 있지만, 이 함수는 엔진을 use_dur 없이
-호출하므로 식약처 DUR을 조회하지 않고 항상 자체 규칙(LOCAL_RULES)으로만 판정합니다.
+    cp apps/10-review-chatbot/graphrag/{__init__,graph,retriever,answerer,chat,dur_snapshot}.py \
+       apps/10-review-chatbot/graphrag/dur_snapshot.json \
+       apps/voice-assistant/api/_bundle/graphrag/
+
+식약처 DUR 병용금기는 실시간으로 조회하지 않고, 미리 받아 둔 저장본(`dur_snapshot.json`)으로
+확인합니다. 설명은 환경변수 GEMINI_API_KEY가 있으면 Gemini가 쓰고, 없으면 규칙 문구가 나갑니다.
 e약은요 클라이언트(`edrug_api.py`)는 번들하지 않았습니다.
 """
 
@@ -42,11 +46,13 @@ import traceback
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "_bundle", "app"))
+sys.path.insert(0, os.path.join(HERE, "_bundle"))
 
 import drug_advisor
+from graphrag.chat import answer_question
 
 # rag_engine.answer_review_question()이 키 없을 때 돌려주는 문구를 그대로 옮긴 것.
-# 이 배포에는 Gemini·Pinecone 키가 없으므로 리뷰 질문은 항상 이 응답이 됩니다.
+# 이 배포에는 리뷰 검색(Pinecone)이 없으므로 리뷰 질문은 항상 이 응답이 됩니다.
 REVIEW_FALLBACK = {
     "type": "review",
     "answer": "쇼핑 리뷰 분석(RAG)은 Gemini·Pinecone 키를 넣으면 켜져요. "
@@ -79,7 +85,7 @@ class handler(BaseHTTPRequestHandler):
 
             # 10-review-chatbot main.py의 chat()과 동일한 라우팅
             if drug_advisor.is_drug_question(text):
-                body = drug_advisor.answer_drug_question(text, age=age)
+                body = answer_question(text, age=age)
             else:
                 body = REVIEW_FALLBACK
 
