@@ -237,30 +237,40 @@ def _from_product(p):
 
 
 def _resolve_exact(q):
+    """로컬 데이터만으로 찾습니다(네트워크 호출 없음)."""
     if q in _DICT_BY_ID:                         # 약물사전 ID 직접 입력
         return _DICT_BY_ID[q]
     if _PRODUCT_RESOLVER:                        # 제품명이 계열명보다 구체적이므로 먼저 봅니다
-        p = product_resolver.resolve_product(q)
+        p = product_resolver.resolve_product(q, online=False)
         if p:
             return _from_product(p)
     return _DICT_INDEX.get(_norm(q))
 
 
-def resolve_drug(query):
+def resolve_drug(query, online=True):
     """
     약 이름/제품명/ID → 표준 약물 dict. 못 찾으면 None.
     순서: (1) 약물사전 ID (2) 제품명 (3) 약물사전의 성분명·별칭·계열명 (4) 제형 접미사를 떼고 다시
+          (5) 로컬에 없으면 식약처 e약은요(서비스키가 있고 online=True일 때만)
     모든 단계가 정확 일치이며, 두 글자 미만 입력은 해석하지 않습니다.
     """
     q = str(query or "").strip()
     if len(_norm(q)) < 2:
         return None
-    d = _resolve_exact(q)
-    if d is None:
-        stripped = _strip_form(_norm(q))
-        if stripped:
-            d = _resolve_exact(stripped)
-    return d
+    names = [q]
+    stripped = _strip_form(_norm(q))
+    if stripped and stripped != q:
+        names.append(stripped)
+    for name in names:
+        d = _resolve_exact(name)
+        if d is not None:
+            return d
+    if online and _PRODUCT_RESOLVER:
+        for name in names:
+            p = product_resolver.resolve_product(name)
+            if p:
+                return _from_product(p)
+    return None
 
 
 def rule_ids_of(drug):

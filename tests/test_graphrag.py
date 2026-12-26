@@ -213,6 +213,35 @@ def test_question_text_is_not_sent_to_llm():
     assert "홍길동" not in sent[0] and "무시" not in sent[0]
 
 
+def test_loading_makes_no_network_calls_with_service_key():
+    """이전 버그: 서비스키가 있으면 불러올 때 이름마다 e약은요를 호출해(129회) 시작이 몇 분씩 멈췄습니다."""
+    import drug_advisor as advisor
+    import drug_interaction as engine
+    import product_resolver as pr
+    calls = []
+    saved = (pr._EDRUG_AVAILABLE, getattr(pr, "lookup_product_ingredients", None), os.environ.get("DUR_SERVICE_KEY"))
+    try:
+        pr._EDRUG_AVAILABLE = True
+        pr.lookup_product_ingredients = lambda q: calls.append(q)
+        os.environ["DUR_SERVICE_KEY"] = "test"
+        assert advisor._build_candidate_names() == advisor._CANDIDATE_NAMES
+        for name in advisor._CANDIDATE_NAMES:
+            assert engine.resolve_drug(name) is not None, name
+        assert calls == [], calls[:5]
+        assert engine.resolve_drug("없는약이름") is None        # 로컬에 없는 이름은 그대로 조회합니다
+        assert calls, "로컬에 없는 이름은 e약은요를 조회해야 합니다"
+    finally:
+        pr._EDRUG_AVAILABLE = saved[0]
+        if saved[1] is None:
+            del pr.lookup_product_ingredients
+        else:
+            pr.lookup_product_ingredients = saved[1]
+        if saved[2] is None:
+            os.environ.pop("DUR_SERVICE_KEY", None)
+        else:
+            os.environ["DUR_SERVICE_KEY"] = saved[2]
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_") and callable(f)]
     failed = 0

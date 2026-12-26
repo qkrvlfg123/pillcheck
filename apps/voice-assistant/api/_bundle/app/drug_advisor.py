@@ -70,14 +70,18 @@ _DRUG_WORD_ENDINGS = ("약", "제", "항히스타민")
 
 
 def _build_candidate_names():
-    """문장에서 찾을 약 이름 후보(두 글자 이상), 긴 것부터."""
+    """문장에서 찾을 약 이름 후보(두 글자 이상), 긴 것부터.
+
+    불러올 때 한 번 실행되므로 로컬 데이터만 봅니다. 서비스키가 있으면 이름마다
+    e약은요를 호출해 시작이 몇 분씩 멈추던 문제가 있었습니다.
+    """
     names = set()
     for d in engine.DRUG_DICT:
         for fld in ("국내 제품명·별칭 예시", "대표 성분(영문)"):
             for part in str(d.get(fld, "")).split("|"):
                 for token in part.replace(")", "(").split("("):
                     token = token.strip()
-                    if len(token) >= 2 and engine.resolve_drug(token) is not None:
+                    if len(token) >= 2 and engine.resolve_drug(token, online=False) is not None:
                         names.add(token)
     try:
         import product_resolver

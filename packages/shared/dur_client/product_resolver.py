@@ -43,10 +43,10 @@ def _norm(text):
     return re.sub(r"\s+", "", str(text)).casefold()
 
 
-def resolve_product(query):
+def resolve_product(query, online=True):
     """
     제품명 → {"product", "ingredients", "ingredient_tags", "source", ...} 또는 None.
-    로컬 매핑 우선, 없으면 식약처 API(가능 시).
+    로컬 매핑 우선, 없으면 식약처 API(가능 시). online=False면 네트워크를 쓰지 않습니다.
     """
     q = _norm(query)
     if len(q) < 2:
@@ -61,7 +61,7 @@ def resolve_product(query):
             return {**p, "resolved_by": "local_map"}
 
     # 2순위: 식약처 e약은요 API
-    if _EDRUG_AVAILABLE and os.environ.get("DUR_SERVICE_KEY"):
+    if online and _EDRUG_AVAILABLE and os.environ.get("DUR_SERVICE_KEY"):
         try:
             api_result = lookup_product_ingredients(q)
             if api_result:
