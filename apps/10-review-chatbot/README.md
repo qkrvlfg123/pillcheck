@@ -42,6 +42,25 @@
 - 조회 경로를 고칠 때는 `python tests/dur_replay.py verify` 로 판정이 바뀌지 않았는지 먼저 확인합니다. 식약처 응답을 녹음해 두고 재생하는 방식이라 네트워크·서비스키 없이 돌아가고, 요청을 (엔드포인트, 파라미터) 키로 찾으므로 캐시·병렬화처럼 요청 순서가 달라지는 수정에도 쓸 수 있습니다. 녹음본 갱신은 `record`(키 필요).
 - 캐시는 메모리에만 두고 디스크에 쓰지 않습니다. 배포 환경(Render)은 디스크가 휘발성이고 인스턴스가 내려가면 캐시도 사라지므로, 콜드스타트 직후 첫 조회는 다시 수 초가 걸립니다.
 
+### GraphRAG 설명 (`/graph-ask`)
+
+약 지식그래프에서 근거를 찾아 쉬운 말로 설명합니다. 웹 화면에는 아직 붙이지 않았고 API와 명령줄로 씁니다.
+
+```bash
+python -m graphrag "게보린이랑 스틸녹스 같이 먹어도 돼?" --age 70
+```
+
+| 단계 | 파일 | 하는 일 |
+| --- | --- | --- |
+| 그래프 | `graphrag/graph.py` | 제품 → 성분 → 약물군 ← 규칙 → 출처를 잇습니다. 데이터는 `shared/data`와 엔진의 규칙표 그대로 |
+| 검색 | `graphrag/retriever.py` | 질문 속 약에서 출발해 두 약을 잇는 규칙과 출처를 찾습니다. 약이 하나면 그 약에 걸린 규칙을 모두 찾습니다 |
+| 설명 | `graphrag/answerer.py` | Gemini가 찾은 근거만 보고 설명을 쓰고, 코드가 근거를 벗어났는지 검사합니다 |
+
+- `GEMINI_API_KEY`가 있으면 LLM이 설명합니다(추가 설치 없음). 없거나 실패하면 규칙의 안내 문구를 그대로 씁니다. 응답의 `written_by`가 `llm`인지 `rules`인지로 구분합니다.
+- 질문 원문과 나이는 Gemini에 보내지 않습니다. 약 이름과 찾은 근거만 보냅니다.
+- 검사는 근거 번호, 숫자, 사전에 있는 약 이름, 안심시키는 말을 봅니다. 사전에 없는 약이나 증상을 지어낸 경우까지 잡지는 못합니다.
+- 사전에 없는 약 이름은 질문에서 알아보지 못합니다. 그래서 답변 첫머리에 확인한 약을 적습니다.
+
 ### 입력 방식
 
 약 이름을 정확히 몰라도 입력할 수 있습니다.
@@ -65,6 +84,7 @@
 | `GET` | `/common-drugs` | '약 고르기' 버튼용 카테고리별 약 목록 |
 | `GET` | `/dur-status` | 서버에 DUR 키가 있는지 여부(`dur_available`). 키 값은 반환하지 않습니다 |
 | `POST` | `/chat` | `{ message, age? }`. 자동 라우팅(약물 상담 / 리뷰 RAG) |
+| `POST` | `/graph-ask` | `{ message, age? }`. 그래프에서 근거를 찾아 설명. `answer`, `risk`, `evidence`(근거와 경로), `written_by` 반환 |
 | `POST` | `/drug-check` | `{ drugs: [...], age?, use_dur? }`. 약 목록으로 직접 상호작용 검사. 약은 15개까지만 받습니다(`MAX_DRUGS`). `use_dur` 기본값은 `false` |
 
 API 문서: http://localhost:8000/docs
@@ -122,6 +142,7 @@ PINECONE_API_KEY=      # https://pinecone.io (무료 티어)
 ```
 app/main.py             FastAPI 앱, 라우팅, 정적 화면 서빙
 app/drug_advisor.py     메시지에서 약 이름 추출, 약물 상담 답변 생성
+graphrag/               약 지식그래프, 근거 검색, 설명 (GraphRAG)
 rag/rag_engine.py       리뷰 RAG (키 없으면 자동 비활성)
 shared/engine/          4축 상호작용 엔진 (packages/shared 공용 엔진의 사본)
 shared/dur_client/      식약처 DUR·허가정보·e약은요 API 클라이언트, 제품명 해석

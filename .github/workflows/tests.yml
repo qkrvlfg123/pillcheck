@@ -18,6 +18,8 @@ jobs:
           python-version: '3.12'
       - name: 엔진 회귀 테스트
         run: python tests/test_engine.py
+      - name: GraphRAG 검색·설명 검사 테스트
+        run: python tests/test_graphrag.py
       - name: DUR 응답 테이프 대조
         run: python tests/dur_replay.py
       - name: 역방향 시험 (테스트가 어긋남을 잡는지)

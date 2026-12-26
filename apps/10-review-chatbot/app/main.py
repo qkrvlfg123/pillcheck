@@ -28,6 +28,7 @@ except Exception:
 
 from app.drug_advisor import is_drug_question, answer_drug_question
 from rag.rag_engine import answer_review_question, rag_available
+from graphrag.answerer import answer as answer_with_graph, llm_available
 
 app = FastAPI(title="필체크 챗봇")
 
@@ -66,7 +67,7 @@ def common_drugs():
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "rag_enabled": rag_available()}
+    return {"status": "ok", "rag_enabled": rag_available(), "graph_llm_enabled": llm_available()}
 
 
 @app.post("/chat")
@@ -79,6 +80,12 @@ def chat(req: ChatRequest):
         return answer_drug_question(text, age=req.age)
     else:
         return answer_review_question(text)
+
+
+@app.post("/graph-ask")
+def graph_ask(req: ChatRequest):
+    """약 지식그래프에서 근거를 찾아 쉬운 말로 설명합니다. 위험도는 규칙 엔진이 정합니다."""
+    return answer_with_graph(req.message.strip(), age=req.age)
 
 
 def _dur_module():
