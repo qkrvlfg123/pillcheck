@@ -1,0 +1,12 @@
+# Linux 에서는 torch 가 기본으로 GPU(CUDA)용을 받아 수 GB 가 됩니다.
+# 이 프로젝트는 CPU 로 충분하므로 CPU 용 빌드를 먼저 찾게 합니다.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch==2.14.1
+sentence-transformers==6.3.0
+chromadb==1.5.9
+python-dotenv==1.2.4
+gradio==6.33.0
+
+# LLM 호출용. API 키가 없으면 불러오지 않습니다.
+anthropic==2.18.0
