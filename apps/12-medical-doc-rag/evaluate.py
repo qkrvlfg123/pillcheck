@@ -30,7 +30,7 @@ RESULT_PATH = Path(__file__).parent / "eval" / "results" / "latest.json"
 
 # --- 평가 세트 준비 -----------------------------------------------------------
 
-def load_qa_set() -> list[dict]:
+def load_qa_set(path: Path | None = None) -> list[dict]:
     """질문-정답 세트를 읽습니다.
 
     항목 하나의 구성은 다음과 같습니다.
@@ -39,7 +39,7 @@ def load_qa_set() -> list[dict]:
       evidence  : 정답 청크라면 반드시 들어 있어야 하는 문구들
       reference : 사람이 쓴 모범 답안. 답변 평가에서 기준으로 씁니다.
     """
-    return json.loads(QA_PATH.read_text(encoding="utf-8"))
+    return json.loads((path or QA_PATH).read_text(encoding="utf-8"))
 
 
 def find_gold_chunks(item: dict, all_chunks: list[dict]) -> list[str]:
@@ -78,11 +78,17 @@ def first_hit_rank(retrieved_ids: list[str], gold_ids: list[str]) -> int | None:
     return None
 
 
-def evaluate_retrieval(in_scope: list[dict], gold_by_id: dict, top_k: int) -> list[dict]:
-    """질문마다 검색을 실행하고, 정답 청크가 몇 위에 나왔는지 기록합니다."""
+def evaluate_retrieval(
+    in_scope: list[dict], gold_by_id: dict, top_k: int, expand: bool | None = None
+) -> list[dict]:
+    """질문마다 검색을 실행하고, 정답 청크가 몇 위에 나왔는지 기록합니다.
+
+    expand 는 동의어·약어 확장을 켤지입니다. None 이면 config 의 기본값을 씁니다.
+    같은 색인에 대해 이 값만 바꾸면 before/after 를 잴 수 있습니다.
+    """
     rows = []
     for item in in_scope:
-        retrieved = retrieve(item["question"], top_k=top_k)
+        retrieved = retrieve(item["question"], top_k=top_k, expand=expand)
         rank = first_hit_rank([c["chunk_id"] for c in retrieved], gold_by_id[item["id"]])
         rows.append(
             {
@@ -173,11 +179,11 @@ def judge_answer(item: dict, chunks: list[dict], answer: str) -> dict:
         return {"faithful": None, "correct": None, "reason": f"판정 불가: {error}"}
 
 
-def evaluate_answers(qa_set: list[dict], top_k: int) -> list[dict]:
+def evaluate_answers(qa_set: list[dict], top_k: int, expand: bool | None = None) -> list[dict]:
     """질문마다 답변을 만들고 채점합니다. 문서에 없는 질문도 포함합니다."""
     rows = []
     for item in qa_set:
-        chunks = retrieve(item["question"], top_k=top_k)
+        chunks = retrieve(item["question"], top_k=top_k, expand=expand)
         try:
             answer = call_llm(SYSTEM_PROMPT, build_user_prompt(item["question"], chunks))
             verdict = judge_answer(item, chunks, answer)
@@ -206,10 +212,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="검색과 답변 품질을 평가합니다.")
     parser.add_argument("-k", "--top-k", type=int, default=config.TOP_K, help="가져올 청크 수")
     parser.add_argument("--no-answers", action="store_true", help="답변 평가를 건너뜁니다")
+    parser.add_argument("--qa-set", type=Path, default=QA_PATH, help="쓸 질문 세트 파일")
+    parser.add_argument(
+        "--no-expand", action="store_true",
+        help="동의어·약어 확장을 끄고 평가합니다 (before 쪽 수치)",
+    )
     args = parser.parse_args()
     top_k = args.top_k
+    expand = False if args.no_expand else config.USE_SYNONYM_EXPANSION
 
-    qa_set = load_qa_set()
+    qa_set = load_qa_set(args.qa_set)
     all_chunks = load_all_chunks()
     in_scope = [item for item in qa_set if item["doc_id"] is not None]
     out_of_scope = [item for item in qa_set if item["doc_id"] is None]
@@ -225,8 +237,12 @@ def main() -> int:
         return 1
 
     # 1) 검색 평가
-    print(f"검색 평가 (질문 {len(in_scope)}개, 청크 {len(all_chunks)}개, top-k={top_k})\n")
-    rows = evaluate_retrieval(in_scope, gold_by_id, top_k)
+    switch = "켬" if expand else "끔"
+    print(
+        f"검색 평가 (질문 {len(in_scope)}개, 청크 {len(all_chunks)}개, "
+        f"top-k={top_k}, 동의어 확장 {switch})\n"
+    )
+    rows = evaluate_retrieval(in_scope, gold_by_id, top_k, expand=expand)
     ranks = [row["rank"] for row in rows]
     for row in rows:
         shown = f"{row['rank']}위" if row["rank"] else "없음"
@@ -244,7 +260,7 @@ def main() -> int:
     if out_of_scope:
         print("\n문서에 없는 내용을 묻는 질문의 1위 유사도")
         for item in out_of_scope:
-            top = retrieve(item["question"], top_k=1)[0]
+            top = retrieve(item["question"], top_k=1, expand=expand)[0]
             out_rows.append({"id": item["id"], "question": item["question"], "top1_chunk": top["chunk_id"], "top1_score": top["score"]})
             print(f"  {item['id']}  {top['score']:.3f}  ({top['chunk_id']})")
 
@@ -255,6 +271,8 @@ def main() -> int:
             "chunk_overlap": config.CHUNK_OVERLAP,
             "top_k": top_k,
             "chunks": len(all_chunks),
+            "qa_set": args.qa_set.name,
+            "synonym_expansion": expand,
         },
         "retrieval": {"metrics": metrics, "random_baseline": baseline, "questions": rows, "out_of_scope": out_rows},
         "answers": None,
@@ -269,7 +287,7 @@ def main() -> int:
         print("답변 평가: API 키가 없어 실행하지 않았습니다. 위 수치는 검색 평가 결과만 담고 있습니다.")
     else:
         print(f"답변 평가 (질문 {len(qa_set)}개, {provider})\n")
-        answer_rows = evaluate_answers(qa_set, top_k)
+        answer_rows = evaluate_answers(qa_set, top_k, expand=expand)
         unjudged = sum(1 for row in answer_rows if row["correct"] is None)
         print(f"\n  근거 충실성: {rate(answer_rows, 'faithful')}")
         print(f"  정답 일치  : {rate(answer_rows, 'correct')}")

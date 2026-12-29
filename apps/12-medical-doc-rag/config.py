@@ -33,6 +33,20 @@ EMBED_MODEL = os.getenv("EMBED_MODEL", "BAAI/bge-m3")
 CHROMA_DIR = Path(os.getenv("CHROMA_DIR", ROOT / "chroma_db"))
 COLLECTION_NAME = os.getenv("COLLECTION_NAME", "documents")
 
+# --- 4.5 normalize (질문 확장) ------------------------------------------------
+# 질문에 쓰인 제품명·약어·옛 이름을 문서가 쓰는 표현으로 넓힐지 정합니다.
+# 끄면 질문 문자열이 그대로 임베딩됩니다. before/after 비교에 쓰는 스위치입니다.
+USE_SYNONYM_EXPANSION = os.getenv("USE_SYNONYM_EXPANSION", "true").strip().lower() not in {
+    "false", "0", "no", "off", ""
+}
+
+# 사전 파일입니다. build_synonyms.py 가 만듭니다.
+SYNONYMS_PATH = Path(os.getenv("SYNONYMS_PATH", ROOT / "dict" / "synonyms.json"))
+
+# 질문 뒤에 덧붙일 용어의 최대 개수입니다. 많이 붙일수록 질문 벡터가 원래
+# 질문에서 멀어지므로 상한을 둡니다. 값을 정한 근거는 README 에 적어 두었습니다.
+MAX_EXPANSION_TERMS = int(os.getenv("MAX_EXPANSION_TERMS", 4))
+
 # --- 5. retrieve -------------------------------------------------------------
 # 질문 하나에 가져올 청크 수입니다.
 TOP_K = int(os.getenv("TOP_K", 4))

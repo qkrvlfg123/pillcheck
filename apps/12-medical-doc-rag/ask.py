@@ -12,6 +12,7 @@ import sys
 
 import config
 from rag.generate import format_sources, generate_answer
+from rag.normalize import expand_query
 from rag.retrieve import retrieve
 
 MODE_LABELS = {
@@ -27,6 +28,12 @@ def answer_question(question: str, top_k: int, show_chunks: bool) -> None:
     result = generate_answer(question, chunks)
 
     print(f"\n질문: {question}")
+    # 제품명·약어를 문서의 표현으로 넓혔다면 무엇을 넓혔는지 보여 줍니다.
+    # 검색이 왜 그 청크를 가져왔는지 사람이 직접 따라갈 수 있게 하려는 것입니다.
+    if config.USE_SYNONYM_EXPANSION:
+        expansion = expand_query(question)
+        if expansion["added"]:
+            print(f"검색에 쓴 질문: {expansion['query']}")
     print(f"답변 방식: {MODE_LABELS[result['mode']]}\n")
     print(result["answer"])
     print("\n출처")

@@ -12,6 +12,7 @@ import gradio as gr
 import config
 from build_index import build_index
 from rag.generate import generate_answer
+from rag.normalize import expand_query
 from rag.retrieve import retrieve
 from rag.store import get_collection
 
@@ -54,6 +55,15 @@ def answer(question: str, top_k: int):
 
     # 근거 칸: 답변 속 [1], [2] 번호와 같은 순서로 청크 원문을 보여 줍니다.
     blocks = []
+    # 질문을 넓혔다면 그 사실을 맨 위에 적습니다. 검색이 왜 그 청크를 가져왔는지
+    # 사람이 직접 따라갈 수 있게 하려는 것입니다.
+    if config.USE_SYNONYM_EXPANSION:
+        expansion = expand_query(question)
+        if expansion["added"]:
+            blocks.append(
+                f"*제품명·약어를 문서의 표현으로 넓혀 검색했습니다: "
+                f"`{expansion['query']}`*"
+            )
     for number, chunk in enumerate(chunks, start=1):
         blocks.append(
             f"**[{number}] {chunk['title']}**  \n"

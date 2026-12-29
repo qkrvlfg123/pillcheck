@@ -2,22 +2,35 @@
 
 import config
 from rag.embed import embed_texts
+from rag.normalize import expand_query
 from rag.store import get_collection
 
 
-def retrieve(question: str, top_k: int | None = None, collection=None) -> list[dict]:
+def retrieve(
+    question: str,
+    top_k: int | None = None,
+    collection=None,
+    expand: bool | None = None,
+) -> list[dict]:
     """질문을 벡터로 바꾼 뒤, 가장 가까운 청크 top_k 개를 가까운 순서로 돌려줍니다.
 
     질문도 청크와 같은 모델로 임베딩해야 합니다. 모델이 다르면 두 벡터가
     서로 다른 공간에 놓여 거리를 비교하는 의미가 없어집니다.
+
+    expand 가 참이면 임베딩하기 전에 제품명·약어를 문서의 표현으로 넓힙니다
+    (rag/normalize.py). 기본값은 config.USE_SYNONYM_EXPANSION 입니다. 확장은
+    질문 쪽에만 적용하므로 색인을 다시 만들 필요가 없고, 이 값만 바꾸면
+    같은 색인으로 before/after 를 잴 수 있습니다.
     """
     top_k = top_k or config.TOP_K
     collection = collection or get_collection()
+    expand = config.USE_SYNONYM_EXPANSION if expand is None else expand
 
     if collection.count() == 0:
         raise RuntimeError("색인이 비어 있습니다. 먼저 python build_index.py 를 실행하세요.")
 
-    question_vector = embed_texts([question])[0]
+    search_text = expand_query(question)["query"] if expand else question
+    question_vector = embed_texts([search_text])[0]
     result = collection.query(
         query_embeddings=[question_vector],
         n_results=min(top_k, collection.count()),

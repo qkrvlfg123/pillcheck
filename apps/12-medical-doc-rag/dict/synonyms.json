@@ -1,0 +1,498 @@
+{
+  "_meta": {
+    "설명": "질문에 쓰인 제품명·약어·옛 이름을 문서가 쓰는 표현으로 넓혀 주는 표입니다.",
+    "만드는 법": "python build_synonyms.py 로 다시 만듭니다. 이 파일을 직접 고치지 마세요.",
+    "출처": [
+      "packages/shared/data/drug_dictionary.json (성분명 ↔ 국내 제품명·별칭)",
+      "apps/10-review-chatbot/shared/data/colloquial_drugs.json (일상어 ↔ 약물군)",
+      "build_synonyms.py 의 MANUAL_ENTRIES (약어·옛 이름·검사 이름)"
+    ],
+    "거른 기준": "확장 대상은 data/ 문서에 들어 있는 말만, 표제어는 문서에 없는 말만 남겼습니다.",
+    "정직성": "약 이름 항목은 저장소에 이미 있던 데이터에서 가져왔지만, 약어·옛 이름 항목과 동의어 평가 세트를 같은 사람이 썼습니다. 사전이 평가 질문에 유리하게 맞춰졌을 수 있으므로, 사전에 없는 말로 묻는 대조군(eval/qa_set_synonym.json 의 in_dict=false)과 함께 읽어야 합니다.",
+    "항목 수": 42
+  },
+  "entries": [
+    {
+      "terms": [
+        "HDL-C",
+        "고밀도지단백"
+      ],
+      "expand_to": [
+        "HDL 콜레스테롤"
+      ],
+      "note": "별명과 약어",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "LDL-C",
+        "저밀도지단백"
+      ],
+      "expand_to": [
+        "LDL 콜레스테롤"
+      ],
+      "note": "별명과 약어",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "그리드",
+        "메쉬"
+      ],
+      "expand_to": [
+        "격자"
+      ],
+      "note": "영어 음역",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "OGTT"
+      ],
+      "expand_to": [
+        "경구당부하검사"
+      ],
+      "note": "검사 이름 약어",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "HTN",
+        "하이퍼텐션"
+      ],
+      "expand_to": [
+        "고혈압"
+      ],
+      "note": "약어",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "FBS",
+        "금식혈당"
+      ],
+      "expand_to": [
+        "공복혈당"
+      ],
+      "note": "약어와 띄어쓰기 변형",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "일어설 때 어지러움"
+      ],
+      "expand_to": [
+        "기립성 저혈압"
+      ],
+      "note": "띄어쓰기와 증상 서술",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "DM"
+      ],
+      "expand_to": [
+        "당뇨병"
+      ],
+      "note": "약어와 줄임말",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "A1c",
+        "HbA1c",
+        "당화혈색소수치",
+        "헤모글로빈A1c"
+      ],
+      "expand_to": [
+        "당화혈색소"
+      ],
+      "note": "검사 이름의 영문 약어. 문서는 한글 이름만 쓴다",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "Reye",
+        "레이증후군"
+      ],
+      "expand_to": [
+        "라이증후군"
+      ],
+      "note": "다른 표기",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "당뇨망막병증"
+      ],
+      "expand_to": [
+        "망막병증"
+      ],
+      "note": "문서는 합병증 이름만 쓴다",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "글루코파지",
+        "다이아벡스",
+        "당뇨약",
+        "아마릴",
+        "혈당약"
+      ],
+      "expand_to": [
+        "메트포르민"
+      ],
+      "source": "shared/drug_dictionary.json RX008; 10-review-chatbot/colloquial_drugs.json → RX008",
+      "note": "당뇨약 제품명·별칭"
+    },
+    {
+      "terms": [
+        "white coat",
+        "화이트코트"
+      ],
+      "expand_to": [
+        "백의 고혈압"
+      ],
+      "note": "영어 표현",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "NSAID",
+        "NSAIDs",
+        "소염제",
+        "엔세이드"
+      ],
+      "expand_to": [
+        "비스테로이드성 소염진통제"
+      ],
+      "note": "약어와 줄임말. 문서는 전체 이름으로 쓴다",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "vitamin K"
+      ],
+      "expand_to": [
+        "비타민 K"
+      ],
+      "note": "띄어쓰기 변형",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "St. John's wort",
+        "성요한풀",
+        "세인트존스웟"
+      ],
+      "expand_to": [
+        "세인트존스워트"
+      ],
+      "note": "다른 표기",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "SBP",
+        "위 혈압",
+        "윗혈압"
+      ],
+      "expand_to": [
+        "수축기 혈압"
+      ],
+      "note": "약어와 일상어",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "고지혈증약",
+        "지질약"
+      ],
+      "expand_to": [
+        "스타틴"
+      ],
+      "source": "10-review-chatbot/colloquial_drugs.json → RX004",
+      "note": "일상어 → 고지혈증약-스타틴"
+    },
+    {
+      "terms": [
+        "anaphylaxis",
+        "과민성쇼크",
+        "아나필락시스쇼크"
+      ],
+      "expand_to": [
+        "아나필락시스"
+      ],
+      "note": "다른 표기",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "APAP",
+        "acetaminophen",
+        "paracetamol",
+        "써스펜",
+        "타이레놀",
+        "파라세타몰"
+      ],
+      "expand_to": [
+        "아세트아미노펜"
+      ],
+      "note": "같은 성분의 다른 이름(영국·WHO 표기)",
+      "source": "손으로 적음; shared/drug_dictionary.json RX013"
+    },
+    {
+      "terms": [
+        "ASA"
+      ],
+      "expand_to": [
+        "아스피린"
+      ],
+      "note": "약어",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "ARB"
+      ],
+      "expand_to": [
+        "안지오텐신 수용체 차단제"
+      ],
+      "note": "약어",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "ACE 억제제",
+        "ACEI",
+        "ACE억제제",
+        "에이스억제제"
+      ],
+      "expand_to": [
+        "안지오텐신전환효소 억제제"
+      ],
+      "note": "문서는 전체 이름만 쓴다",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "UHI",
+        "heat island"
+      ],
+      "expand_to": [
+        "열섬"
+      ],
+      "note": "약어와 영어",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "GHG"
+      ],
+      "expand_to": [
+        "온실가스"
+      ],
+      "note": "약어와 띄어쓰기 변형",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "마레반",
+        "와파린나트륨",
+        "쿠마딘"
+      ],
+      "expand_to": [
+        "와파린"
+      ],
+      "source": "shared/drug_dictionary.json RX001",
+      "note": "항응고제 제품명·별칭"
+    },
+    {
+      "terms": [
+        "낙센",
+        "부루펜",
+        "이지엔"
+      ],
+      "expand_to": [
+        "이부프로펜",
+        "아스피린",
+        "나프록센",
+        "덱시부프로펜"
+      ],
+      "source": "shared/drug_dictionary.json RX012",
+      "note": "소염진통제-NSAIDs 제품명·별칭"
+    },
+    {
+      "terms": [
+        "DBP",
+        "아래 혈압",
+        "아랫혈압"
+      ],
+      "expand_to": [
+        "이완기 혈압"
+      ],
+      "note": "약어와 일상어",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "grapefruit",
+        "자몽쥬스"
+      ],
+      "expand_to": [
+        "자몽주스"
+      ],
+      "note": "영어와 다른 표기",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "장용제",
+        "장용코팅정"
+      ],
+      "expand_to": [
+        "장용정"
+      ],
+      "note": "다른 표기",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "동맥경화",
+        "죽상동맥경화증"
+      ],
+      "expand_to": [
+        "죽상경화증"
+      ],
+      "note": "다른 표기",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "TG",
+        "트리글리세라이드",
+        "트리글리세리드"
+      ],
+      "expand_to": [
+        "중성지방"
+      ],
+      "note": "약어와 음역",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "TC"
+      ],
+      "expand_to": [
+        "총콜레스테롤"
+      ],
+      "note": "약어와 띄어쓰기 변형",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "CCB",
+        "칼슘길항제",
+        "칼슘채널차단제"
+      ],
+      "expand_to": [
+        "칼슘통로차단제"
+      ],
+      "note": "같은 약을 가리키는 다른 번역어. 10 챗봇 사전은 '칼슘채널차단제'라고 쓴다",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "탄소지도"
+      ],
+      "expand_to": [
+        "탄소공간지도"
+      ],
+      "note": "줄임말과 띄어쓰기 변형",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "남은 약 버리기",
+        "약 버리는 곳",
+        "폐의약품함"
+      ],
+      "expand_to": [
+        "폐의약품 수거함"
+      ],
+      "note": "문서의 용어를 모르고 묻는 경우",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "antibiotics",
+        "염증약",
+        "항생물질"
+      ],
+      "expand_to": [
+        "항생제"
+      ],
+      "note": "'염증약'은 항생제를 가리키는 흔한 일상어",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "AMR"
+      ],
+      "expand_to": [
+        "항생제 내성",
+        "내성"
+      ],
+      "note": "약어와 띄어쓰기 변형",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "피 묽어지는 약",
+        "피멎이약",
+        "혈액응고약",
+        "혈전약"
+      ],
+      "expand_to": [
+        "항응고제",
+        "와파린"
+      ],
+      "note": "10 챗봇의 일상어 사전과 같은 매핑",
+      "source": "손으로 적음; 10-review-chatbot/colloquial_drugs.json → RX001"
+    },
+    {
+      "terms": [
+        "비염약",
+        "알레르기약"
+      ],
+      "expand_to": [
+        "항히스타민제"
+      ],
+      "note": "일상어와 줄임말",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "열 내리는 약",
+        "열내리는약",
+        "해열제"
+      ],
+      "expand_to": [
+        "해열진통제"
+      ],
+      "note": "줄임말과 일상어",
+      "source": "손으로 적음"
+    },
+    {
+      "terms": [
+        "rhabdomyolysis",
+        "횡문근용해증"
+      ],
+      "expand_to": [
+        "횡문근융해증"
+      ],
+      "note": "자주 틀리는 표기",
+      "source": "손으로 적음"
+    }
+  ]
+}

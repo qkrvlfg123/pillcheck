@@ -1,0 +1,793 @@
+{
+  "settings": {
+    "embed_model": "BAAI/bge-m3",
+    "chunk_size": 500,
+    "chunk_overlap": 100,
+    "top_k": 4,
+    "chunks": 33,
+    "max_expansion_terms": 4,
+    "dictionary_terms": 99
+  },
+  "groups": {
+    "회귀 — 문서의 표현으로 묻는 원래 질문": {
+      "before": {
+        "metrics": {
+          "questions": 24,
+          "hit_at_1": 0.9166666666666666,
+          "hit_at_k": 0.9583333333333334,
+          "mrr": 0.9305555555555555
+        },
+        "questions": [
+          {
+            "id": "q01",
+            "question": "당뇨병으로 진단하는 공복혈당 기준은 얼마야?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-001",
+            "top1_score": 0.7401
+          },
+          {
+            "id": "q02",
+            "question": "당화혈색소는 어느 정도 기간의 혈당을 보여 주는 검사야?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-001",
+            "top1_score": 0.7223
+          },
+          {
+            "id": "q03",
+            "question": "저혈당 증상이 오면 어떻게 대처해야 해?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-003",
+            "top1_score": 0.7339
+          },
+          {
+            "id": "q04",
+            "question": "당뇨병 전단계는 수치가 어느 정도일 때를 말해?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-001",
+            "top1_score": 0.6806
+          },
+          {
+            "id": "q05",
+            "question": "집에서 잰 혈압은 얼마부터 고혈압으로 봐?",
+            "rank": 1,
+            "top1_chunk": "02_hypertension-001",
+            "top1_score": 0.7482
+          },
+          {
+            "id": "q06",
+            "question": "하루에 소금은 얼마까지 먹으라고 권고해?",
+            "rank": 1,
+            "top1_chunk": "02_hypertension-002",
+            "top1_score": 0.6182
+          },
+          {
+            "id": "q07",
+            "question": "혈압약을 먹은 뒤로 마른기침이 나는데 어떤 약 때문일 수 있어?",
+            "rank": null,
+            "top1_chunk": "02_hypertension-003",
+            "top1_score": 0.5962
+          },
+          {
+            "id": "q08",
+            "question": "혈압을 정확하게 재려면 어떻게 해야 해?",
+            "rank": 1,
+            "top1_chunk": "02_hypertension-001",
+            "top1_score": 0.6788
+          },
+          {
+            "id": "q09",
+            "question": "HDL 콜레스테롤을 왜 좋은 콜레스테롤이라고 불러?",
+            "rank": 1,
+            "top1_chunk": "03_dyslipidemia-000",
+            "top1_score": 0.538
+          },
+          {
+            "id": "q10",
+            "question": "스타틴을 먹는 동안 바로 병원에 가야 하는 증상은 뭐야?",
+            "rank": 1,
+            "top1_chunk": "03_dyslipidemia-003",
+            "top1_score": 0.5896
+          },
+          {
+            "id": "q11",
+            "question": "중성지방 검사를 받기 전에 금식은 얼마나 해야 해?",
+            "rank": 1,
+            "top1_chunk": "03_dyslipidemia-001",
+            "top1_score": 0.6626
+          },
+          {
+            "id": "q12",
+            "question": "아세트아미노펜은 어른이 하루에 최대 얼마까지 먹을 수 있어?",
+            "rank": 1,
+            "top1_chunk": "04_painkiller_precautions-000",
+            "top1_score": 0.6279
+          },
+          {
+            "id": "q13",
+            "question": "아이가 독감으로 열이 날 때 아스피린을 쓰면 안 되는 이유는?",
+            "rank": 1,
+            "top1_chunk": "04_painkiller_precautions-002",
+            "top1_score": 0.6292
+          },
+          {
+            "id": "q14",
+            "question": "소염진통제는 왜 밥 먹고 나서 먹으라고 해?",
+            "rank": 1,
+            "top1_chunk": "04_painkiller_precautions-001",
+            "top1_score": 0.6341
+          },
+          {
+            "id": "q15",
+            "question": "감기에 걸렸을 때 항생제를 먹으면 더 빨리 나아?",
+            "rank": 1,
+            "top1_chunk": "05_antibiotics_use-000",
+            "top1_score": 0.6825
+          },
+          {
+            "id": "q16",
+            "question": "먹다 남은 항생제는 어디에 버려야 해?",
+            "rank": 1,
+            "top1_chunk": "05_antibiotics_use-003",
+            "top1_score": 0.6926
+          },
+          {
+            "id": "q17",
+            "question": "항생제 먹는 걸 깜빡했을 때는 어떻게 해?",
+            "rank": 1,
+            "top1_chunk": "05_antibiotics_use-001",
+            "top1_score": 0.648
+          },
+          {
+            "id": "q18",
+            "question": "와파린을 먹는 사람은 녹색 채소를 아예 끊어야 해?",
+            "rank": 1,
+            "top1_chunk": "06_drug_food_interactions-001",
+            "top1_score": 0.6094
+          },
+          {
+            "id": "q19",
+            "question": "자몽주스와 약을 몇 시간 띄워서 먹으면 괜찮아?",
+            "rank": 1,
+            "top1_chunk": "06_drug_food_interactions-000",
+            "top1_score": 0.7052
+          },
+          {
+            "id": "q20",
+            "question": "탄소공간지도에서 탄소 배출량은 어떤 방식으로 계산해?",
+            "rank": 3,
+            "top1_chunk": "07_carbon_spatial_map-000",
+            "top1_score": 0.705
+          },
+          {
+            "id": "q21",
+            "question": "탄소 배출량을 행정구역이 아니라 격자 단위로 보면 뭐가 좋아?",
+            "rank": 1,
+            "top1_chunk": "07_carbon_spatial_map-001",
+            "top1_score": 0.6432
+          },
+          {
+            "id": "q22",
+            "question": "폭염 취약성은 어떤 요소들로 나눠서 평가해?",
+            "rank": 1,
+            "top1_chunk": "08_urban_heat_vulnerability-001",
+            "top1_score": 0.7371
+          },
+          {
+            "id": "q23",
+            "question": "폭염경보는 어떤 조건에서 발표돼?",
+            "rank": 1,
+            "top1_chunk": "08_urban_heat_vulnerability-003",
+            "top1_score": 0.6682
+          },
+          {
+            "id": "q24",
+            "question": "도시 열섬 현상은 왜 밤에 더 심해져?",
+            "rank": 1,
+            "top1_chunk": "08_urban_heat_vulnerability-000",
+            "top1_score": 0.7291
+          }
+        ]
+      },
+      "after": {
+        "metrics": {
+          "questions": 24,
+          "hit_at_1": 0.9166666666666666,
+          "hit_at_k": 0.9583333333333334,
+          "mrr": 0.9305555555555555
+        },
+        "questions": [
+          {
+            "id": "q01",
+            "question": "당뇨병으로 진단하는 공복혈당 기준은 얼마야?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-001",
+            "top1_score": 0.7401
+          },
+          {
+            "id": "q02",
+            "question": "당화혈색소는 어느 정도 기간의 혈당을 보여 주는 검사야?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-001",
+            "top1_score": 0.7223
+          },
+          {
+            "id": "q03",
+            "question": "저혈당 증상이 오면 어떻게 대처해야 해?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-003",
+            "top1_score": 0.7339
+          },
+          {
+            "id": "q04",
+            "question": "당뇨병 전단계는 수치가 어느 정도일 때를 말해?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-001",
+            "top1_score": 0.6806
+          },
+          {
+            "id": "q05",
+            "question": "집에서 잰 혈압은 얼마부터 고혈압으로 봐?",
+            "rank": 1,
+            "top1_chunk": "02_hypertension-001",
+            "top1_score": 0.7482
+          },
+          {
+            "id": "q06",
+            "question": "하루에 소금은 얼마까지 먹으라고 권고해?",
+            "rank": 1,
+            "top1_chunk": "02_hypertension-002",
+            "top1_score": 0.6182
+          },
+          {
+            "id": "q07",
+            "question": "혈압약을 먹은 뒤로 마른기침이 나는데 어떤 약 때문일 수 있어?",
+            "rank": null,
+            "top1_chunk": "02_hypertension-003",
+            "top1_score": 0.5962
+          },
+          {
+            "id": "q08",
+            "question": "혈압을 정확하게 재려면 어떻게 해야 해?",
+            "rank": 1,
+            "top1_chunk": "02_hypertension-001",
+            "top1_score": 0.6788
+          },
+          {
+            "id": "q09",
+            "question": "HDL 콜레스테롤을 왜 좋은 콜레스테롤이라고 불러?",
+            "rank": 1,
+            "top1_chunk": "03_dyslipidemia-000",
+            "top1_score": 0.538
+          },
+          {
+            "id": "q10",
+            "question": "스타틴을 먹는 동안 바로 병원에 가야 하는 증상은 뭐야?",
+            "rank": 1,
+            "top1_chunk": "03_dyslipidemia-003",
+            "top1_score": 0.5896
+          },
+          {
+            "id": "q11",
+            "question": "중성지방 검사를 받기 전에 금식은 얼마나 해야 해?",
+            "rank": 1,
+            "top1_chunk": "03_dyslipidemia-001",
+            "top1_score": 0.6626
+          },
+          {
+            "id": "q12",
+            "question": "아세트아미노펜은 어른이 하루에 최대 얼마까지 먹을 수 있어?",
+            "rank": 1,
+            "top1_chunk": "04_painkiller_precautions-000",
+            "top1_score": 0.6279
+          },
+          {
+            "id": "q13",
+            "question": "아이가 독감으로 열이 날 때 아스피린을 쓰면 안 되는 이유는?",
+            "rank": 1,
+            "top1_chunk": "04_painkiller_precautions-002",
+            "top1_score": 0.6292
+          },
+          {
+            "id": "q14",
+            "question": "소염진통제는 왜 밥 먹고 나서 먹으라고 해?",
+            "rank": 1,
+            "top1_chunk": "04_painkiller_precautions-001",
+            "top1_score": 0.6341
+          },
+          {
+            "id": "q15",
+            "question": "감기에 걸렸을 때 항생제를 먹으면 더 빨리 나아?",
+            "rank": 1,
+            "top1_chunk": "05_antibiotics_use-000",
+            "top1_score": 0.6825
+          },
+          {
+            "id": "q16",
+            "question": "먹다 남은 항생제는 어디에 버려야 해?",
+            "rank": 1,
+            "top1_chunk": "05_antibiotics_use-003",
+            "top1_score": 0.6926
+          },
+          {
+            "id": "q17",
+            "question": "항생제 먹는 걸 깜빡했을 때는 어떻게 해?",
+            "rank": 1,
+            "top1_chunk": "05_antibiotics_use-001",
+            "top1_score": 0.648
+          },
+          {
+            "id": "q18",
+            "question": "와파린을 먹는 사람은 녹색 채소를 아예 끊어야 해?",
+            "rank": 1,
+            "top1_chunk": "06_drug_food_interactions-001",
+            "top1_score": 0.6094
+          },
+          {
+            "id": "q19",
+            "question": "자몽주스와 약을 몇 시간 띄워서 먹으면 괜찮아?",
+            "rank": 1,
+            "top1_chunk": "06_drug_food_interactions-000",
+            "top1_score": 0.7052
+          },
+          {
+            "id": "q20",
+            "question": "탄소공간지도에서 탄소 배출량은 어떤 방식으로 계산해?",
+            "rank": 3,
+            "top1_chunk": "07_carbon_spatial_map-000",
+            "top1_score": 0.705
+          },
+          {
+            "id": "q21",
+            "question": "탄소 배출량을 행정구역이 아니라 격자 단위로 보면 뭐가 좋아?",
+            "rank": 1,
+            "top1_chunk": "07_carbon_spatial_map-001",
+            "top1_score": 0.6432
+          },
+          {
+            "id": "q22",
+            "question": "폭염 취약성은 어떤 요소들로 나눠서 평가해?",
+            "rank": 1,
+            "top1_chunk": "08_urban_heat_vulnerability-001",
+            "top1_score": 0.7371
+          },
+          {
+            "id": "q23",
+            "question": "폭염경보는 어떤 조건에서 발표돼?",
+            "rank": 1,
+            "top1_chunk": "08_urban_heat_vulnerability-003",
+            "top1_score": 0.6682
+          },
+          {
+            "id": "q24",
+            "question": "도시 열섬 현상은 왜 밤에 더 심해져?",
+            "rank": 1,
+            "top1_chunk": "08_urban_heat_vulnerability-000",
+            "top1_score": 0.7291
+          }
+        ]
+      }
+    },
+    "동의어 — 사전에 있는 제품명·약어로 묻는 질문": {
+      "before": {
+        "metrics": {
+          "questions": 19,
+          "hit_at_1": 0.47368421052631576,
+          "hit_at_k": 0.8947368421052632,
+          "mrr": 0.6447368421052632
+        },
+        "questions": [
+          {
+            "id": "s01",
+            "question": "DM 진단하는 FBS 기준이 얼마야?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-001",
+            "top1_score": 0.5334
+          },
+          {
+            "id": "s02",
+            "question": "HbA1c는 어느 정도 기간의 혈당을 보여 주는 검사야?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-001",
+            "top1_score": 0.6149
+          },
+          {
+            "id": "s03",
+            "question": "전단계로 보는 FBS 수치는 어느 정도야?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-001",
+            "top1_score": 0.4858
+          },
+          {
+            "id": "s04",
+            "question": "집에서 잰 혈압은 얼마부터 HTN으로 봐?",
+            "rank": 1,
+            "top1_chunk": "02_hypertension-001",
+            "top1_score": 0.6303
+          },
+          {
+            "id": "s05",
+            "question": "에이스억제제를 쓰면 마른기침이 날 수 있어?",
+            "rank": null,
+            "top1_chunk": "05_antibiotics_use-002",
+            "top1_score": 0.5568
+          },
+          {
+            "id": "s06",
+            "question": "SBP와 DBP를 정확하게 재려면 어떻게 해야 해?",
+            "rank": 2,
+            "top1_chunk": "03_dyslipidemia-001",
+            "top1_score": 0.4377
+          },
+          {
+            "id": "s07",
+            "question": "HDL-C는 몸에서 어떤 일을 해?",
+            "rank": 3,
+            "top1_chunk": "03_dyslipidemia-001",
+            "top1_score": 0.4653
+          },
+          {
+            "id": "s08",
+            "question": "지질약을 먹는 동안 바로 병원에 가야 하는 증상은 뭐야?",
+            "rank": 3,
+            "top1_chunk": "03_dyslipidemia-001",
+            "top1_score": 0.5826
+          },
+          {
+            "id": "s09",
+            "question": "TG 검사를 받기 전에 금식은 얼마나 해야 해?",
+            "rank": 2,
+            "top1_chunk": "01_diabetes_type2-001",
+            "top1_score": 0.5451
+          },
+          {
+            "id": "s10",
+            "question": "타이레놀은 어른이 하루에 최대 얼마까지 먹을 수 있어?",
+            "rank": 1,
+            "top1_chunk": "04_painkiller_precautions-000",
+            "top1_score": 0.5215
+          },
+          {
+            "id": "s11",
+            "question": "아이가 독감으로 열이 날 때 ASA를 쓰면 안 되는 이유는?",
+            "rank": 1,
+            "top1_chunk": "04_painkiller_precautions-002",
+            "top1_score": 0.5751
+          },
+          {
+            "id": "s12",
+            "question": "NSAID는 왜 밥 먹고 나서 먹으라고 해?",
+            "rank": 3,
+            "top1_chunk": "06_drug_food_interactions-001",
+            "top1_score": 0.5208
+          },
+          {
+            "id": "s13",
+            "question": "감기에 걸렸을 때 염증약을 먹으면 더 빨리 나아?",
+            "rank": 2,
+            "top1_chunk": "04_painkiller_precautions-001",
+            "top1_score": 0.5742
+          },
+          {
+            "id": "s14",
+            "question": "먹다 남은 약 버리는 곳이 어디야?",
+            "rank": 1,
+            "top1_chunk": "05_antibiotics_use-003",
+            "top1_score": 0.5532
+          },
+          {
+            "id": "s15",
+            "question": "쿠마딘을 먹는 사람은 녹색 채소를 아예 끊어야 해?",
+            "rank": 1,
+            "top1_chunk": "06_drug_food_interactions-001",
+            "top1_score": 0.5351
+          },
+          {
+            "id": "s16",
+            "question": "grapefruit 주스와 약을 몇 시간 띄워서 먹으면 괜찮아?",
+            "rank": 1,
+            "top1_chunk": "06_drug_food_interactions-000",
+            "top1_score": 0.5468
+          },
+          {
+            "id": "s17",
+            "question": "탄소지도에서 배출량은 어떤 방식으로 계산해?",
+            "rank": 4,
+            "top1_chunk": "07_carbon_spatial_map-000",
+            "top1_score": 0.706
+          },
+          {
+            "id": "s18",
+            "question": "배출량을 행정구역이 아니라 그리드 단위로 보면 뭐가 좋아?",
+            "rank": 2,
+            "top1_chunk": "07_carbon_spatial_map-003",
+            "top1_score": 0.6149
+          },
+          {
+            "id": "s19",
+            "question": "UHI는 왜 밤에 더 심해져?",
+            "rank": null,
+            "top1_chunk": "08_urban_heat_vulnerability-001",
+            "top1_score": 0.4635
+          }
+        ]
+      },
+      "after": {
+        "metrics": {
+          "questions": 19,
+          "hit_at_1": 0.6842105263157895,
+          "hit_at_k": 0.9473684210526315,
+          "mrr": 0.793859649122807
+        },
+        "questions": [
+          {
+            "id": "s01",
+            "question": "DM 진단하는 FBS 기준이 얼마야?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-001",
+            "top1_score": 0.6614
+          },
+          {
+            "id": "s02",
+            "question": "HbA1c는 어느 정도 기간의 혈당을 보여 주는 검사야?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-001",
+            "top1_score": 0.6783
+          },
+          {
+            "id": "s03",
+            "question": "전단계로 보는 FBS 수치는 어느 정도야?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-001",
+            "top1_score": 0.6341
+          },
+          {
+            "id": "s04",
+            "question": "집에서 잰 혈압은 얼마부터 HTN으로 봐?",
+            "rank": 1,
+            "top1_chunk": "02_hypertension-001",
+            "top1_score": 0.6863
+          },
+          {
+            "id": "s05",
+            "question": "에이스억제제를 쓰면 마른기침이 날 수 있어?",
+            "rank": null,
+            "top1_chunk": "05_antibiotics_use-002",
+            "top1_score": 0.5803
+          },
+          {
+            "id": "s06",
+            "question": "SBP와 DBP를 정확하게 재려면 어떻게 해야 해?",
+            "rank": 2,
+            "top1_chunk": "02_hypertension-000",
+            "top1_score": 0.6391
+          },
+          {
+            "id": "s07",
+            "question": "HDL-C는 몸에서 어떤 일을 해?",
+            "rank": 3,
+            "top1_chunk": "03_dyslipidemia-001",
+            "top1_score": 0.5235
+          },
+          {
+            "id": "s08",
+            "question": "지질약을 먹는 동안 바로 병원에 가야 하는 증상은 뭐야?",
+            "rank": 1,
+            "top1_chunk": "03_dyslipidemia-003",
+            "top1_score": 0.5878
+          },
+          {
+            "id": "s09",
+            "question": "TG 검사를 받기 전에 금식은 얼마나 해야 해?",
+            "rank": 1,
+            "top1_chunk": "03_dyslipidemia-001",
+            "top1_score": 0.6456
+          },
+          {
+            "id": "s10",
+            "question": "타이레놀은 어른이 하루에 최대 얼마까지 먹을 수 있어?",
+            "rank": 1,
+            "top1_chunk": "04_painkiller_precautions-000",
+            "top1_score": 0.6192
+          },
+          {
+            "id": "s11",
+            "question": "아이가 독감으로 열이 날 때 ASA를 쓰면 안 되는 이유는?",
+            "rank": 1,
+            "top1_chunk": "04_painkiller_precautions-002",
+            "top1_score": 0.6369
+          },
+          {
+            "id": "s12",
+            "question": "NSAID는 왜 밥 먹고 나서 먹으라고 해?",
+            "rank": 1,
+            "top1_chunk": "04_painkiller_precautions-001",
+            "top1_score": 0.6063
+          },
+          {
+            "id": "s13",
+            "question": "감기에 걸렸을 때 염증약을 먹으면 더 빨리 나아?",
+            "rank": 1,
+            "top1_chunk": "05_antibiotics_use-000",
+            "top1_score": 0.6249
+          },
+          {
+            "id": "s14",
+            "question": "먹다 남은 약 버리는 곳이 어디야?",
+            "rank": 1,
+            "top1_chunk": "05_antibiotics_use-003",
+            "top1_score": 0.5724
+          },
+          {
+            "id": "s15",
+            "question": "쿠마딘을 먹는 사람은 녹색 채소를 아예 끊어야 해?",
+            "rank": 1,
+            "top1_chunk": "06_drug_food_interactions-001",
+            "top1_score": 0.575
+          },
+          {
+            "id": "s16",
+            "question": "grapefruit 주스와 약을 몇 시간 띄워서 먹으면 괜찮아?",
+            "rank": 1,
+            "top1_chunk": "06_drug_food_interactions-000",
+            "top1_score": 0.6708
+          },
+          {
+            "id": "s17",
+            "question": "탄소지도에서 배출량은 어떤 방식으로 계산해?",
+            "rank": 4,
+            "top1_chunk": "07_carbon_spatial_map-000",
+            "top1_score": 0.7302
+          },
+          {
+            "id": "s18",
+            "question": "배출량을 행정구역이 아니라 그리드 단위로 보면 뭐가 좋아?",
+            "rank": 2,
+            "top1_chunk": "07_carbon_spatial_map-003",
+            "top1_score": 0.6279
+          },
+          {
+            "id": "s19",
+            "question": "UHI는 왜 밤에 더 심해져?",
+            "rank": 2,
+            "top1_chunk": "08_urban_heat_vulnerability-001",
+            "top1_score": 0.5488
+          }
+        ]
+      }
+    },
+    "대조군 — 사전에 없는 제품명·약어로 묻는 질문": {
+      "before": {
+        "metrics": {
+          "questions": 8,
+          "hit_at_1": 0.875,
+          "hit_at_k": 0.875,
+          "mrr": 0.875
+        },
+        "questions": [
+          {
+            "id": "c01",
+            "question": "타세놀은 어른이 하루에 최대 얼마까지 먹을 수 있어?",
+            "rank": 1,
+            "top1_chunk": "04_painkiller_precautions-000",
+            "top1_score": 0.5101
+          },
+          {
+            "id": "c02",
+            "question": "리피토를 먹는 동안 바로 병원에 가야 하는 증상은 뭐야?",
+            "rank": null,
+            "top1_chunk": "05_antibiotics_use-002",
+            "top1_score": 0.5548
+          },
+          {
+            "id": "c03",
+            "question": "글리코헤모글로빈은 어느 정도 기간의 혈당을 보여 줘?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-001",
+            "top1_score": 0.597
+          },
+          {
+            "id": "c04",
+            "question": "아이가 독감으로 열이 날 때 살리실산 계열을 쓰면 안 되는 이유는?",
+            "rank": 1,
+            "top1_chunk": "04_painkiller_precautions-002",
+            "top1_score": 0.5597
+          },
+          {
+            "id": "c05",
+            "question": "약국에 약을 반납하려면 어디에 넣어야 해?",
+            "rank": 1,
+            "top1_chunk": "05_antibiotics_use-003",
+            "top1_score": 0.5606
+          },
+          {
+            "id": "c06",
+            "question": "피가 안 굳게 하는 약을 먹으면 녹색 채소를 끊어야 해?",
+            "rank": 1,
+            "top1_chunk": "06_drug_food_interactions-001",
+            "top1_score": 0.5972
+          },
+          {
+            "id": "c07",
+            "question": "도시는 왜 밤에 더 더워?",
+            "rank": 1,
+            "top1_chunk": "08_urban_heat_vulnerability-000",
+            "top1_score": 0.6579
+          },
+          {
+            "id": "c08",
+            "question": "혈중 지방 수치 검사 전에 금식은 얼마나 해?",
+            "rank": 1,
+            "top1_chunk": "03_dyslipidemia-001",
+            "top1_score": 0.647
+          }
+        ]
+      },
+      "after": {
+        "metrics": {
+          "questions": 8,
+          "hit_at_1": 0.875,
+          "hit_at_k": 0.875,
+          "mrr": 0.875
+        },
+        "questions": [
+          {
+            "id": "c01",
+            "question": "타세놀은 어른이 하루에 최대 얼마까지 먹을 수 있어?",
+            "rank": 1,
+            "top1_chunk": "04_painkiller_precautions-000",
+            "top1_score": 0.5101
+          },
+          {
+            "id": "c02",
+            "question": "리피토를 먹는 동안 바로 병원에 가야 하는 증상은 뭐야?",
+            "rank": null,
+            "top1_chunk": "05_antibiotics_use-002",
+            "top1_score": 0.5548
+          },
+          {
+            "id": "c03",
+            "question": "글리코헤모글로빈은 어느 정도 기간의 혈당을 보여 줘?",
+            "rank": 1,
+            "top1_chunk": "01_diabetes_type2-001",
+            "top1_score": 0.597
+          },
+          {
+            "id": "c04",
+            "question": "아이가 독감으로 열이 날 때 살리실산 계열을 쓰면 안 되는 이유는?",
+            "rank": 1,
+            "top1_chunk": "04_painkiller_precautions-002",
+            "top1_score": 0.5597
+          },
+          {
+            "id": "c05",
+            "question": "약국에 약을 반납하려면 어디에 넣어야 해?",
+            "rank": 1,
+            "top1_chunk": "05_antibiotics_use-003",
+            "top1_score": 0.5606
+          },
+          {
+            "id": "c06",
+            "question": "피가 안 굳게 하는 약을 먹으면 녹색 채소를 끊어야 해?",
+            "rank": 1,
+            "top1_chunk": "06_drug_food_interactions-001",
+            "top1_score": 0.5972
+          },
+          {
+            "id": "c07",
+            "question": "도시는 왜 밤에 더 더워?",
+            "rank": 1,
+            "top1_chunk": "08_urban_heat_vulnerability-000",
+            "top1_score": 0.6579
+          },
+          {
+            "id": "c08",
+            "question": "혈중 지방 수치 검사 전에 금식은 얼마나 해?",
+            "rank": 1,
+            "top1_chunk": "03_dyslipidemia-001",
+            "top1_score": 0.647
+          }
+        ]
+      }
+    }
+  }
+}
