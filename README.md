@@ -112,18 +112,22 @@
 
 ### 7. 모듈 구성 (모노레포)
 
-5개 앱이 각자 독립 앱이면서 공용 약물 엔진을 공유.
+6개 앱이 각자 독립 앱이고, 그중 다섯 개가 공용 약물 엔진을 공유.
 
 ```
 [08 랜딩]     서비스 소개, 약 상호작용 확인으로 안내
 [09 블로그]   약물 안전 정보 (Supabase + RLS)
-[10 챗봇]     약물 상담(4축 엔진) + 쇼핑 리뷰 분석(RAG)
+[10 챗봇]     약물 상담(4축 엔진) + 쇼핑 리뷰 분석(RAG) + GraphRAG 설명
 [11 약국지도] 위험 확인 시 주변 약국·병원 연결 (카카오 지도)
 [음성]        약 이름을 말하면 상호작용 확인
-                  모두 packages/shared 의 4축 약물 엔진을 공유
+                  위 다섯은 packages/shared 의 4축 약물 엔진을 공유
+
+[12 문서검색] 산문 문서를 임베딩으로 검색해 적힌 대목을 찾는 RAG (엔진 미사용)
 ```
 
 10 챗봇과 음성 앱은 배포용으로 엔진 사본을 각자 폴더에 갖고 있고, 사본이 원본과 같은지는 회귀 테스트가 확인.
+
+12 문서검색은 엔진도 규칙 데이터도 쓰지 않는 독립 앱. GraphRAG 가 지식그래프에서 "같이 먹어도 되는가"의 판정 경로를 찾는다면, 12 는 구조가 없는 텍스트에서 "문서에 뭐라고 적혀 있는가"에 해당하는 대목을 찾습니다. 자세한 차이는 [`apps/12-medical-doc-rag/README.md`](apps/12-medical-doc-rag/README.md)에 있습니다.
 
 ### 8. DUR에 없는 조합, 구조 기반 예측 실험 (ML)
 
@@ -233,6 +237,7 @@ PR-AUC, 시드 3개 평균 (코드, `ml/ddi-structure-model/results/metrics_summ
 | 10 챗봇 | 완성 | 약물 상담은 키 없이 가능 | RAG는 Gemini·Pinecone 키 필요, 서비스 연동 진행 중 |
 | 11 약국지도 | 완성 | 카카오맵 키 필요 | 서비스 연동 진행 중 |
 | 음성 | 완성 | 10 챗봇 실행 시 함께 동작 | 서비스 연동 진행 중 |
+| 12 문서검색 | 완성 | 키 없이 색인·검색·평가까지 가능 | 답변 문장 작성만 Anthropic 키 필요(실제 호출 미확인). 서비스 미연결(독립 앱) |
 
 ### 엔진 수정 이력
 
@@ -295,6 +300,7 @@ PR-AUC, 시드 3개 평균 (코드, `ml/ddi-structure-model/results/metrics_summ
 | 10 챗봇 | FastAPI, uvicorn, pydantic. RAG는 LangChain, Gemini, Pinecone |
 | 11 약국지도 | HTML, 카카오맵 JavaScript SDK |
 | 음성 | 브라우저 음성 인식·합성, Vercel 서버리스 함수 |
+| 12 문서검색 | sentence-transformers(`BAAI/bge-m3`, 1024차원), ChromaDB, Gradio, Anthropic SDK |
 | ML 실험 | RDKit, LightGBM, scikit-learn, pandas, numpy, scipy, matplotlib |
 | 배포 설정 | Render (`render.yaml`), Vercel |
 
@@ -307,7 +313,11 @@ pillcheck/
 │   ├── 09-health-blog/      약물 안전 블로그 (Supabase + RLS)
 │   ├── 10-review-chatbot/   약물 상담 + 리뷰 RAG (FastAPI + Gemini)
 │   ├── 11-pharmacy-map/     약국·병원 지도 (카카오맵)
-│   └── voice-assistant/     음성 비서 (브라우저 음성 + 챗봇)
+│   ├── voice-assistant/     음성 비서 (브라우저 음성 + 챗봇)
+│   └── 12-medical-doc-rag/  문서 검색 RAG (bge-m3 + Chroma, 엔진 미사용)
+│       ├── rag/             단계별 모듈 (ingest~generate)
+│       ├── data/            예시 문서 8개
+│       └── eval/            질문-정답 세트와 평가 결과
 ├── packages/shared/         4축 약물 엔진, 데이터, 근거
 │   ├── engine/              4축 엔진, 영양·증상 안내, 근거 검증 스크립트, 데모 출력
 │   ├── data/                약물사전, 제품-성분 매핑, 상호작용 규칙, 출처
@@ -370,6 +380,7 @@ python src/02_train_evaluate.py --seeds 0   # 시드 1개만
 | 10 챗봇 | `cd apps/10-review-chatbot && pip install -r requirements.txt && uvicorn app.main:app --reload`, http://localhost:8000 | 약물 상담은 없음. RAG는 `GEMINI_API_KEY`, `PINECONE_API_KEY`와 `pip install -r requirements-rag.txt`. DUR 보강은 `DUR_SERVICE_KEY` (`.env.example` 참고) |
 | 11 약국지도 | `index.html`에 카카오 JavaScript 키 입력, `cd apps/11-pharmacy-map && python -m http.server 5500`, http://localhost:5500 | 카카오 JavaScript 키 (카카오 개발자 콘솔에서 `http://localhost:5500` 도메인 등록 필요) |
 | 음성 | 배포본 https://voice-assistant-qkrvlfg123.vercel.app · 로컬은 10 챗봇 서버 실행 후 http://localhost:8000/voice | 없음 (배포본) · 로컬은 10 챗봇과 동일 |
+| 12 문서검색 | `cd apps/12-medical-doc-rag && pip install -r requirements.txt && python build_index.py` 뒤 `python ask.py "당뇨병은 어떤 기준으로 진단해?"` 또는 `python app.py`, http://localhost:7860 | 검색은 없음. 답변 문장 작성만 `ANTHROPIC_API_KEY` (`.env.example` 참고) |
 
 앱별 상세 설정은 각 폴더의 `README.md`에 있습니다. 10 챗봇은 [`render.yaml`](render.yaml)로 Render에 배포할 수 있습니다. 음성 비서는 Vercel 서버리스 함수(`apps/voice-assistant/api/chat.py`)로 올라가 있고, 그 함수가 쓰는 엔진 사본이 원본과 같은지는 `tests/test_engine.py`의 `test_deploy_bundles_match_source`가 파일 9개를 바이트 단위로 대조합니다.
 
