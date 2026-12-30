@@ -80,15 +80,18 @@ MANUAL_ENTRIES = [
 
     # 05 항생제
     {"terms": ["항생물질", "antibiotics", "염증약"], "expand_to": ["항생제"],
-     "note": "'염증약'은 항생제를 가리키는 흔한 일상어"},
+     "note": "'염증약'은 항생제와 소염진통제 양쪽에 두루 쓰이는 말이다. 어느 쪽인지는 "
+             "말만으로 가릴 수 없어 항생제로만 넓힌다 — 한 낱말을 두 쪽으로 넓히면 "
+             "질문이 어느 쪽으로도 뚜렷해지지 않기 때문이고, 그만큼 소염진통제를 뜻한 "
+             "질문은 이 항목이 돕지 못한다"},
     {"terms": ["AMR", "항생제내성", "내성균"], "expand_to": ["항생제 내성", "내성"], "note": "약어와 띄어쓰기 변형"},
     {"terms": ["아나필락시스쇼크", "과민성쇼크", "anaphylaxis"], "expand_to": ["아나필락시스"], "note": "다른 표기"},
     {"terms": ["약 버리는 곳", "폐의약품함", "남은 약 버리기"], "expand_to": ["폐의약품 수거함"],
      "note": "문서의 용어를 모르고 묻는 경우"},
 
     # 06 약과 음식
-    {"terms": ["피 묽어지는 약", "혈전약", "피멎이약"], "expand_to": ["항응고제", "와파린"],
-     "note": "10 챗봇의 일상어 사전과 같은 매핑"},
+    {"terms": ["피 묽어지는 약", "혈전약"], "expand_to": ["항응고제", "와파린"],
+     "note": "10 챗봇의 일상어 사전과 같은 매핑. '피멎이약'은 지혈제라 뜻이 반대여서 뺐다"},
     {"terms": ["비타민K", "vitamin K"], "expand_to": ["비타민 K"], "note": "띄어쓰기 변형"},
     {"terms": ["grapefruit", "자몽쥬스"], "expand_to": ["자몽주스"], "note": "영어와 다른 표기"},
     {"terms": ["성요한풀", "St. John's wort", "세인트존스웟"], "expand_to": ["세인트존스워트"], "note": "다른 표기"},
@@ -106,16 +109,45 @@ MANUAL_ENTRIES = [
 ]
 
 
+# 약물군 한 줄에 성분이 여럿일 때, 어느 제품이 어느 성분인지는 사전에 적혀 있지
+# 않습니다. RX008 은 성분 2개에 제품 3개, RX012 는 성분 4개에 제품 4개입니다.
+# 제품을 성분 전부로 넓히면 아마릴(글리메피리드)이 메트포르민으로, 낙센(나프록센)이
+# 이부프로펜·아스피린으로 확장돼 뜻이 어긋납니다. 그래서 **대응을 아는 제품만 여기에
+# 적고, 여기에 없는 제품은 넓히지 않고 버립니다.** 억지로 이어 붙이는 것보다 사전에서
+# 빠지는 편이 낫다는 판단입니다. 성분이 하나뿐인 줄은 대응이 분명하므로 이 표를
+# 거치지 않습니다. 버린 제품은 실행할 때 출력합니다.
+PRODUCT_INGREDIENT = {
+    "RX008": {
+        "다이아벡스": ["메트포르민"],
+        "글루코파지": ["메트포르민"],
+        "아마릴": ["글리메피리드"],
+    },
+    "RX012": {
+        "부루펜": ["이부프로펜"],
+        "낙센": ["나프록센"],
+        # 이지엔6 는 이부프로펜 제품과 덱시부프로펜 제품이 함께 있는 제품군입니다.
+        "이지엔": ["이부프로펜", "덱시부프로펜"],
+        # 제품명이 성분명과 같습니다. 같은 말끼리 이어 주는 셈이라 사전에 남아도
+        # 넓혀 주는 것이 없습니다(문서에 이미 있는 표제어라 어차피 걸러집니다).
+        "아스피린": ["아스피린"],
+    },
+}
+
+
 # --- 저장소 데이터에서 가져오는 부분 -------------------------------------------
 
-def from_drug_dictionary(path: Path) -> list[dict]:
+def from_drug_dictionary(path: Path) -> tuple[list[dict], list[str]]:
     """성분명 ↔ 국내 제품명·별칭을 동의어 항목으로 바꿉니다.
 
     '국내 제품명·별칭 예시' 는 '타이레놀|써스펜' 처럼 | 로 이어 적혀 있습니다.
     '(처방)' 처럼 괄호로만 된 자리 표시는 제품명이 아니므로 버립니다.
+
+    성분이 여럿인 줄은 PRODUCT_INGREDIENT 에 적힌 제품만 그 제품의 성분으로
+    넓히고, 적혀 있지 않은 제품은 버립니다. 버린 제품 이름을 함께 돌려줍니다.
     """
     rows = json.loads(path.read_text(encoding="utf-8"))
     entries = []
+    unmapped: list[str] = []
     for row in rows:
         # "아세트아미노펜(Acetaminophen)" → 한글 이름과 영문 이름을 따로 씁니다.
         ingredients = []
@@ -139,13 +171,35 @@ def from_drug_dictionary(path: Path) -> list[dict]:
         if not brands:
             continue
 
-        entries.append({
-            "terms": brands,
-            "expand_to": ingredients,
-            "source": f"shared/drug_dictionary.json {row['drug_id']}",
-            "note": f"{row['약물군']} 제품명·별칭",
-        })
-    return entries
+        if len(ingredients) == 1:
+            # 성분이 하나뿐이면 제품이 몇 개든 대응이 분명합니다.
+            groups = {tuple(ingredients): brands}
+        else:
+            mapping = PRODUCT_INGREDIENT.get(row["drug_id"], {})
+            groups = {}
+            for brand in brands:
+                target = mapping.get(brand)
+                if not target:
+                    unmapped.append(f"{row['drug_id']} {brand}")
+                    continue
+                # 사전에 적힌 성분만 씁니다. 표를 잘못 적어 사전에 없는 성분을
+                # 가리키면 조용히 넘어가지 않고 드러나야 합니다.
+                unknown = [t for t in target if t not in ingredients]
+                if unknown:
+                    raise ValueError(
+                        f"PRODUCT_INGREDIENT[{row['drug_id']}][{brand}] 의 "
+                        f"{unknown} 이(가) 사전의 성분 목록에 없습니다"
+                    )
+                groups.setdefault(tuple(target), []).append(brand)
+
+        for target, group_brands in groups.items():
+            entries.append({
+                "terms": group_brands,
+                "expand_to": list(target),
+                "source": f"shared/drug_dictionary.json {row['drug_id']}",
+                "note": f"{row['약물군']} 제품명·별칭",
+            })
+    return entries, unmapped
 
 
 def from_colloquial(path: Path, drug_path: Path) -> list[dict]:
@@ -281,9 +335,10 @@ def main() -> int:
             print(f"필요한 파일이 없습니다: {path}")
             return 1
 
+    from_dict, unmapped = from_drug_dictionary(DRUG_DICT)
     entries = (
         [{**e, "source": "손으로 적음"} for e in MANUAL_ENTRIES]
-        + from_drug_dictionary(DRUG_DICT)
+        + from_dict
         + from_colloquial(COLLOQUIAL, DRUG_DICT)
     )
     before = len(entries)
@@ -306,6 +361,9 @@ def main() -> int:
             ],
             "거른 기준": "확장 대상은 data/ 문서에 들어 있는 말만, 표제어는 문서에 없는 말만 남겼습니다."
                       if not args.no_filter else "거르지 않았습니다(--no-filter).",
+            "제품↔성분 대응": "성분이 여럿인 약물군은 어느 제품이 어느 성분인지를 "
+                         "build_synonyms.py 의 PRODUCT_INGREDIENT 에 적은 제품만 넓혔습니다. "
+                         f"대응을 적지 않아 버린 제품 {len(unmapped)}개.",
             "정직성": "약 이름 항목은 저장소에 이미 있던 데이터에서 가져왔지만, 약어·옛 이름 항목과 "
                     "동의어 평가 세트를 같은 사람이 썼습니다. 사전이 평가 질문에 유리하게 맞춰졌을 "
                     "수 있으므로, 사전에 없는 말로 묻는 대조군(eval/qa_set_synonym.json 의 "
@@ -319,6 +377,10 @@ def main() -> int:
 
     terms = sum(len(e["terms"]) for e in kept)
     print(f"항목 {before}개 → 문서에 있는 것만 {len(kept)}개 (표제어 {terms}개)")
+    if unmapped:
+        print(f"\n제품↔성분 대응을 몰라 넓히지 않은 제품 {len(unmapped)}개:")
+        print("  " + ", ".join(unmapped))
+        print("  (PRODUCT_INGREDIENT 에 적으면 사전에 들어옵니다)")
     if dropped:
         print(f"\n문서에 없어 걸러진 항목 {len(dropped)}개:")
         for entry in dropped:

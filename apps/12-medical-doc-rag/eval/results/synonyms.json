@@ -6,7 +6,7 @@
     "top_k": 4,
     "chunks": 33,
     "max_expansion_terms": 4,
-    "dictionary_terms": 99
+    "dictionary_terms": 96
   },
   "groups": {
     "회귀 — 문서의 표현으로 묻는 원래 질문": {
@@ -516,7 +516,7 @@
           "questions": 19,
           "hit_at_1": 0.6842105263157895,
           "hit_at_k": 0.9473684210526315,
-          "mrr": 0.793859649122807
+          "mrr": 0.7938596491228069
         },
         "questions": [
           {
